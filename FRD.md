@@ -100,15 +100,16 @@ Cross-platform (any modern OS with GPU or CPU acceleration support)
 
 Python
 
-### Libraries
+### Libraries & Stack
 
 - **OpenCV (cv2)** — image and video stream processing
 - **NumPy** — matrix and numerical computations
 - **PyTorch** — deep learning models (CNN, RL)
 - **Ultralytics YOLOv8** — fast real-time object detection
 - **Stable-Baselines3** — Reinforcement Learning algorithms (PPO, DQN)
-- **FastAPI** — HTTP API and Web UI server
-- **Paho MQTT** or **WebSockets** — low-latency bidirectional communication with the ESP32-S3
+- **FastAPI + WebSockets** — low-latency HTTP API and bidirectional communication with ESP32-S3
+- **PostgreSQL + SQLAlchemy (Async)** — native relational database for sessions, telemetry history, safety events, model registry, and system settings
+- **Next.js (React + TypeScript + Tailwind CSS)** — browser-based Mission Control Web Dashboard
 
 ---
 
