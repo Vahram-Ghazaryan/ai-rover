@@ -1,0 +1,168 @@
+"""20 Hz NavigationManager coordinating policies, mode transitions, and RoverWS commands."""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import time
+
+from app.comms.rover_ws import RoverWebSocketClient
+from app.core.state import VALID_MODES, NavigationMode, RoverState
+from app.navigation.base import BaseNavigationPolicy, ControlAction, Observation
+from app.navigation.manual_policy import ManualPolicy
+
+logger = logging.getLogger(__name__)
+
+
+class NavigationManager:
+    """Runs the 20 Hz navigation loop and enforces safe mode transitions."""
+
+    def __init__(
+        self,
+        state: RoverState,
+        rover_ws: RoverWebSocketClient,
+        loop_hz: int = 20,
+        manual_policy: ManualPolicy | None = None,
+    ) -> None:
+        self.state = state
+        self.rover_ws = rover_ws
+        self.loop_hz = max(1, loop_hz)
+        self.manual_policy = manual_policy or ManualPolicy()
+
+        self._policies: dict[str, BaseNavigationPolicy] = {
+            "MANUAL": self.manual_policy,
+        }
+        self._mode_lock = asyncio.Lock()
+        self._running = False
+        self._task: asyncio.Task[None] | None = None
+
+    def register_policy(self, mode: NavigationMode, policy: BaseNavigationPolicy) -> None:
+        """Register or replace a policy for a given navigation mode."""
+        if mode not in VALID_MODES or mode == "STOP":
+            raise ValueError(f"Cannot register policy for mode: {mode}")
+        self._policies[mode] = policy
+
+    def start(self) -> None:
+        """Start the 20 Hz navigation loop task."""
+        if self._running:
+            return
+        self._running = True
+        self._task = asyncio.create_task(self._run_loop(), name="navigation_loop")
+
+    async def stop(self) -> None:
+        """Stop the navigation loop and send a final stop command."""
+        self._running = False
+        if self._task is not None:
+            self._task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._task
+            self._task = None
+        await self.rover_ws.send_stop()
+
+    async def set_mode(self, mode: NavigationMode) -> None:
+        """Transition navigation mode safely, sending an immediate stop packet first."""
+        if mode not in VALID_MODES:
+            raise ValueError(f"Invalid navigation mode: {mode}")
+
+        async with self._mode_lock:
+            # Always send immediate stop before engaging any new policy or entering STOP
+            await self.rover_ws.send_stop()
+
+            current_policy = self._policies.get(self.state.mode)
+            if current_policy is not None:
+                current_policy.reset()
+
+            next_policy = self._policies.get(mode)
+            if next_policy is not None:
+                next_policy.reset()
+
+            self.state.set_mode(mode)
+            logger.info("Navigation mode switched to %s", mode)
+
+    async def emergency_stop(self) -> None:
+        """Force STOP mode and immediately dispatch stop command to the rover."""
+        await self.set_mode("STOP")
+
+    def handle_manual_input(
+        self,
+        direction: str,
+        speed: int,
+        max_throttle: int | None = None,
+    ) -> None:
+        """Forward manual operator input to ManualPolicy."""
+        if max_throttle is not None:
+            self.manual_policy.set_max_throttle(max_throttle)
+        self.manual_policy.set_input(direction=direction, speed=speed)
+
+    def _build_observation(self) -> Observation:
+        frame_bgr, _ = self.state.get_raw_frame()
+        detections = self.state.get_detections()
+        telemetry = self.state.get_telemetry()
+        return Observation(
+            frame_bgr=frame_bgr,
+            detections=detections,
+            distance_cm=telemetry.distance_cm,
+            left_tps=telemetry.left_tps,
+            right_tps=telemetry.right_tps,
+            emergency_stop=telemetry.emergency_stop,
+        )
+
+    def _apply_safety_guard(
+        self, action: ControlAction, obs: Observation
+    ) -> ControlAction:
+        if obs.emergency_stop and (
+            action.direction == "forward"
+            or (
+                action.is_differential
+                and ((action.left_speed or 0) > 0 or (action.right_speed or 0) > 0)
+            )
+        ):
+            return ControlAction(direction="stop", speed=0)
+        return action
+
+    async def step_once(self) -> None:
+        """Execute a single navigation tick (exposed for deterministic unit testing)."""
+        mode = self.state.mode
+        if mode == "STOP":
+            last_cmd = self.state.get_last_command()
+            if last_cmd["direction"] != "stop" or last_cmd["speed"] != 0:
+                await self.rover_ws.send_stop()
+            return
+
+        policy = self._policies.get(mode)
+        if policy is None:
+            await self.rover_ws.send_stop()
+            return
+
+        obs = self._build_observation()
+        action = policy.compute_action(obs)
+        action = self._apply_safety_guard(action, obs)
+
+        if action.is_differential:
+            await self.rover_ws.send_diff_cmd(
+                left_speed=action.left_speed or 0,
+                right_speed=action.right_speed or 0,
+            )
+        else:
+            await self.rover_ws.send_cmd(
+                direction=action.direction,
+                speed=action.speed,
+            )
+
+    async def _run_loop(self) -> None:
+        period = 1.0 / self.loop_hz
+        while self._running:
+            t0 = time.monotonic()
+            try:
+                await self.step_once()
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.exception("Error in NavigationLoop tick: %s", exc)
+            elapsed = time.monotonic() - t0
+            sleep_for = period - elapsed
+            if sleep_for > 0:
+                await asyncio.sleep(sleep_for)
+            else:
+                await asyncio.sleep(0)

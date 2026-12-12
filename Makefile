@@ -1,4 +1,4 @@
-.PHONY: help check-toolchain setup-venv db-create db-migrate dev-sim dev-backend dev-frontend dev-all test lint
+.PHONY: help check-toolchain setup-venv db-create db-migrate sim backend frontend all test lint
 
 PYTHON := $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
 ALEMBIC := $(shell if [ -x .venv/bin/alembic ]; then echo .venv/bin/alembic; else echo alembic; fi)
@@ -11,10 +11,10 @@ help:
 	@echo "  make setup-venv       Create .venv and install backend/simulator packages"
 	@echo "  make db-create        Create native PostgreSQL database 'mars_rover' if missing"
 	@echo "  make db-migrate       Run Alembic migrations (upgrade head)"
-	@echo "  make dev-sim          Start Virtual Rover Digital Twin (:8080 / :8081)"
-	@echo "  make dev-backend      Start FastAPI Control Station Backend (:8000)"
-	@echo "  make dev-frontend     Start Next.js Mission Control UI (:3000)"
-	@echo "  make dev-all          Start Simulator, Backend, and Frontend concurrently"
+	@echo "  make sim              Start Virtual Rover Digital Twin (:8080 / :8081)"
+	@echo "  make backend          Start FastAPI Control Station Backend (:8000)"
+	@echo "  make frontend         Start Next.js Mission Control UI (:3000)"
+	@echo "  make all              Start Simulator, Backend, and Frontend concurrently"
 	@echo "  make test             Run backend and simulator test suites"
 	@echo "  make lint             Run ruff linter on Python code"
 
@@ -36,16 +36,16 @@ db-create:
 db-migrate:
 	@cd backend && ../$(ALEMBIC) upgrade head
 
-dev-sim:
+sim:
 	@cd simulator && ../$(PYTHON) run_simulator.py
 
-dev-backend:
+backend:
 	@cd backend && ../$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-dev-frontend:
+frontend:
 	@cd frontend && npm run dev
 
-dev-all:
+all:
 	@trap 'kill 0' EXIT; \
 	(cd simulator && ../$(PYTHON) run_simulator.py) & \
 	(cd backend && ../$(PYTHON) -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload) & \
@@ -53,7 +53,7 @@ dev-all:
 	wait
 
 test:
-	@cd backend && ../$(PYTEST) -v
+	@$(PYTEST) backend/tests simulator/tests -v
 
 lint:
 	@$(RUFF) check backend simulator
