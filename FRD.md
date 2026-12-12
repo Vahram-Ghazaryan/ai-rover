@@ -125,7 +125,7 @@ The video stream and sensor telemetry are transmitted over Wi-Fi to the **contro
 
 ## Step 3
 
-Object Detection & Segmentation are executed on the computer.
+Object Detection is executed on the computer.
 Model used: **YOLOv8** (e.g., **YOLOv8n** or **YOLOv8s**), delivering real-time inference performance.
 
 Detectable objects (Custom classes or COCO dataset):
@@ -134,7 +134,6 @@ Detectable objects (Custom classes or COCO dataset):
 - Tree / Plant
 - Person
 - Wall / Door
-- Hole / Crater (can utilize **YOLOv8n-seg** or depth estimation)
 - Other obstacles
 
 ## Step 4
@@ -218,7 +217,6 @@ Rule-Based Navigation (Computer Vision + Ultrasonic Fusion)
 Models and sensors used:
 - **YOLOv8 (YOLOv8n / YOLOv8s)** — fast obstacle detection and bounding box extraction.
 - **HC-SR04 Ultrasonic Sensor** — accurate physical distance measurement to frontal obstacles (2–400 cm).
-- **MiDaS (v2.1 Small)** *(optional)* — monocular depth estimation for evaluating depth in peripheral regions of the camera frame.
 - **2x LM393 Encoders** — PID or proportional closed-loop correction to maintain straight-line motion.
 
 Once objects are detected and distances are measured, predefined navigation rules are applied:
