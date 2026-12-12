@@ -1,0 +1,25 @@
+rover:
+  host: "127.0.0.1"            # Virtual Rover default; set to "rover.local" or IP for physical ESP32-S3
+  ws_port: 8080                # Virtual Rover WS (:80 for physical ESP32-S3)
+  stream_port: 8081            # Virtual Rover MJPEG (:81 for physical ESP32-S3)
+  heartbeat_interval_ms: 200
+
+database:
+  telemetry_sample_hz: 4       # Downsampled DB logging rate (2-5 Hz)
+  batch_flush_interval_s: 1.0
+
+vision:
+  yolo_weights: "../ml/weights/yolov8n.pt"
+  confidence_threshold: 0.45
+  imgsz: 320
+  device: "auto"               # auto -> cuda | mps | cpu
+
+navigation:
+  loop_hz: 20
+  safe_stop_cm: 20.0
+  caution_cm: 40.0
+  default_cruise_speed: 60
+
+recorder:
+  output_dir: "../ml/datasets"
+  sample_hz: 10

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mars-rover-simulator"
+version = "0.1.0"
+description = "Protocol-compatible Virtual 4WD Rover Digital Twin & 3D Obstacle Arena"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26.4",
+    "opencv-python-headless>=4.10.0.84",
+    "aiohttp>=3.10.0",
+    "websockets>=13.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rover_sim*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
