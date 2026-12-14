@@ -1,6 +1,7 @@
 "use client";
 
 import { ControlSidebar } from "@/components/cockpit/ControlSidebar";
+import { MiniMapOverlay } from "@/components/cockpit/MiniMapOverlay";
 import { RecorderCard } from "@/components/cockpit/RecorderCard";
 import { TelemetryStrip } from "@/components/cockpit/TelemetryStrip";
 import { VideoViewport } from "@/components/cockpit/VideoViewport";
@@ -17,6 +18,7 @@ export default function LiveCockpitPage() {
 
         <aside className="flex w-full shrink-0 flex-col gap-3 overflow-y-auto lg:w-80 xl:w-[340px]">
           <ControlSidebar />
+          <MiniMapOverlay />
           <RecorderCard />
         </aside>
       </div>

@@ -12,6 +12,8 @@ from app.comms.rover_ws import RoverWebSocketClient
 from app.core.state import VALID_MODES, NavigationMode, RoverState
 from app.navigation.base import BaseNavigationPolicy, ControlAction, Observation
 from app.navigation.manual_policy import ManualPolicy
+from app.navigation.odometry_mapper import OdometryMapper
+from app.navigation.path_planner import GoalNavigationPolicy, PathPlanner
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +38,39 @@ class NavigationManager:
         self._policies: dict[str, BaseNavigationPolicy] = {
             "MANUAL": self.manual_policy,
         }
+        self.mapper = OdometryMapper()
+        self.planner = PathPlanner(self.mapper)
+        self.goal_policy = GoalNavigationPolicy(self.mapper, self.planner)
+        self.state.set_map_snapshot_provider(self.get_map_snapshot)
+
         self._mode_lock = asyncio.Lock()
         self._running = False
         self._task: asyncio.Task[None] | None = None
+
+    def get_map_snapshot(self) -> dict[str, Any]:
+        return self.mapper.to_map_snapshot(
+            goal=self.planner.goal,
+            path=self.planner.current_path,
+            algorithm=self.planner.algorithm,
+            goal_reached=self.planner.goal_reached,
+        )
+
+    async def set_goal(
+        self, x: float, y: float, algorithm: str | None = None
+    ) -> list[tuple[float, float]]:
+        path = self.planner.set_goal(x, y, algorithm=algorithm)
+        if self.state.mode != "AUTO_RULE":
+            await self.set_mode("AUTO_RULE")
+        return path
+
+    def clear_goal(self) -> None:
+        self.planner.clear_goal()
+        self.goal_policy.reset()
+
+    def reset_map(self) -> None:
+        self.mapper.reset()
+        self.planner.clear_goal()
+        self.goal_policy.reset()
 
     def register_policy(self, mode: NavigationMode, policy: BaseNavigationPolicy) -> None:
         """Register or replace a policy for a given navigation mode."""
@@ -149,14 +181,35 @@ class NavigationManager:
 
     async def step_once(self) -> None:
         """Execute a single navigation tick (exposed for deterministic unit testing)."""
+        telemetry = self.state.get_telemetry()
+        last_cmd = self.state.get_last_command()
+        self.mapper.update_odometry(
+            left_ticks=telemetry.left_ticks,
+            right_ticks=telemetry.right_ticks,
+            cmd_direction=str(last_cmd.get("direction", "forward")),
+            cmd_left_speed=last_cmd.get("left_speed"),
+            cmd_right_speed=last_cmd.get("right_speed"),
+        )
+        self.mapper.update_from_ultrasonic(telemetry.distance_cm)
+        detections = self.state.get_detections()
+        if detections:
+            self.mapper.update_from_detections(detections)
+
         mode = self.state.mode
         if mode == "STOP":
-            last_cmd = self.state.get_last_command()
             if last_cmd["direction"] != "stop" or last_cmd["speed"] != 0:
                 await self.rover_ws.send_stop()
             return
 
-        policy = self._policies.get(mode)
+        if (
+            mode == "AUTO_RULE"
+            and self.planner.goal is not None
+            and not self.planner.goal_reached
+        ):
+            policy: BaseNavigationPolicy | None = self.goal_policy
+        else:
+            policy = self._policies.get(mode)
+
         if policy is None:
             await self.rover_ws.send_stop()
             return

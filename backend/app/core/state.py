@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -97,6 +98,9 @@ class RoverState:
 
         # Session & recorder
         self._session = ActiveSessionInfo()
+
+        # Optional Stage 6 planner/map snapshot provider
+        self._map_snapshot_provider: Callable[[], dict[str, Any]] | None = None
 
         # Hot-reloadable runtime parameters (defaults overridden from PostgreSQL system_settings)
         self._runtime_params: dict[str, Any] = {
@@ -317,12 +321,18 @@ class RoverState:
         except Exception as exc:
             logger.warning("Could not load system_settings from PostgreSQL: %s", exc)
 
+    def set_map_snapshot_provider(
+        self, provider: Callable[[], dict[str, Any]] | None
+    ) -> None:
+        with self._lock:
+            self._map_snapshot_provider = provider
+
     # --- Dashboard Snapshot ---
 
     def to_dashboard_packet(self) -> dict[str, Any]:
         """Build combined JSON status packet broadcast to dashboard WebSocket clients."""
         with self._lock:
-            return {
+            packet: dict[str, Any] = {
                 "type": "status",
                 "connection_status": self._connection_status,
                 "ws_rtt_ms": self._ws_rtt_ms,
@@ -350,3 +360,6 @@ class RoverState:
                     "name": self._session.name,
                 },
             }
+            if self._map_snapshot_provider is not None:
+                packet["planner"] = self._map_snapshot_provider()
+            return packet

@@ -187,6 +187,24 @@ async def _handle_dashboard_message(
         max_throttle = msg.get("max_throttle")
         if max_throttle is not None:
             nav_manager.manual_policy.set_max_throttle(int(max_throttle))
+    elif msg_type == "set_goal":
+        x = msg.get("x")
+        y = msg.get("y")
+        algorithm = msg.get("algorithm")
+        if x is not None and y is not None:
+            await nav_manager.set_goal(
+                float(x),
+                float(y),
+                algorithm=str(algorithm) if algorithm is not None else None,
+            )
+    elif msg_type == "clear_goal":
+        nav_manager.clear_goal()
+    elif msg_type == "set_planner_algorithm":
+        algorithm = msg.get("algorithm")
+        if algorithm in ("astar", "dijkstra"):
+            nav_manager.planner.set_algorithm(str(algorithm))
+    elif msg_type == "reset_map":
+        nav_manager.reset_map()
 
 
 @router.websocket("/ws/dashboard")

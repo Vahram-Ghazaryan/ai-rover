@@ -6,6 +6,20 @@ export type RoverConnectionStatus = "CONNECTED" | "RECONNECTING" | "DISCONNECTED
 export type NavigationMode = "STOP" | "MANUAL" | "AUTO_RULE" | "AUTO_CNN" | "AUTO_RL";
 export type DriveDirection = "forward" | "backward" | "left" | "right" | "stop";
 export type VideoResolution = "QVGA" | "VGA";
+export type PlannerAlgorithm = "astar" | "dijkstra";
+
+export interface PlannerSlice {
+  gridCells: number;
+  cellSizeM: number;
+  halfExtentM: number;
+  pose: { x: number; y: number; theta: number };
+  occupiedCells: [number, number][];
+  freeCells: [number, number][];
+  goal: { x: number; y: number } | null;
+  path: [number, number][];
+  algorithm: PlannerAlgorithm;
+  goalReached: boolean;
+}
 
 export interface DetectionItem {
   label: string;
@@ -110,6 +124,18 @@ export interface DashboardStatusPacket {
     id: string | null;
     name: string | null;
   };
+  planner?: {
+    grid_cells: number;
+    cell_size_m: number;
+    half_extent_m: number;
+    pose: { x: number; y: number; theta: number };
+    occupied_cells: [number, number][];
+    free_cells: [number, number][];
+    goal: { x: number; y: number } | null;
+    path: [number, number][];
+    algorithm: PlannerAlgorithm;
+    goal_reached: boolean;
+  };
 }
 
 export type WsSender = (payload: Record<string, unknown>) => boolean;
@@ -122,6 +148,7 @@ interface RoverStoreState {
   vision: VisionSlice;
   control: ControlSlice;
   recorder: RecorderSlice;
+  planner: PlannerSlice;
   _wsSender: WsSender | null;
 
   // Actions
@@ -141,6 +168,10 @@ interface RoverStoreState {
   sendMode: (mode: NavigationMode) => void;
   sendManualInput: (direction: DriveDirection, speed: number) => void;
   sendRecorderToggle: (enabled: boolean, sessionTag?: string) => void;
+  sendSetGoal: (x: number, y: number, algorithm?: PlannerAlgorithm) => void;
+  sendClearGoal: () => void;
+  sendPlannerAlgorithm: (algorithm: PlannerAlgorithm) => void;
+  sendResetMap: () => void;
   triggerEmergencyStop: () => void;
   addSafetyEvent: (event: Omit<SafetyEventItem, "id" | "ts">) => void;
 }
@@ -199,6 +230,18 @@ export const useRoverStore = create<RoverStoreState>((set, get) => ({
     recordedFrames: 0,
     sessionId: null,
     sessionName: null,
+  },
+  planner: {
+    gridCells: 160,
+    cellSizeM: 0.05,
+    halfExtentM: 4.0,
+    pose: { x: 0, y: 0, theta: 0 },
+    occupiedCells: [],
+    freeCells: [],
+    goal: null,
+    path: [],
+    algorithm: "astar",
+    goalReached: false,
   },
   _wsSender: null,
 
@@ -326,6 +369,20 @@ export const useRoverStore = create<RoverStoreState>((set, get) => ({
           sessionId: packet.session?.id ?? null,
           sessionName: packet.session?.name ?? null,
         },
+        planner: packet.planner
+          ? {
+              gridCells: packet.planner.grid_cells,
+              cellSizeM: packet.planner.cell_size_m,
+              halfExtentM: packet.planner.half_extent_m,
+              pose: packet.planner.pose,
+              occupiedCells: packet.planner.occupied_cells,
+              freeCells: packet.planner.free_cells,
+              goal: packet.planner.goal,
+              path: packet.planner.path,
+              algorithm: packet.planner.algorithm,
+              goalReached: packet.planner.goal_reached,
+            }
+          : state.planner,
       };
     }),
 
@@ -403,6 +460,60 @@ export const useRoverStore = create<RoverStoreState>((set, get) => ({
     }
     set((state) => ({
       recorder: { ...state.recorder, enabled, sessionTag: tag },
+    }));
+  },
+
+  sendSetGoal: (x, y, algorithm) => {
+    const { _wsSender, planner } = get();
+    const algo = algorithm ?? planner.algorithm;
+    if (_wsSender) {
+      _wsSender({ type: "set_goal", x, y, algorithm: algo });
+    }
+    set((state) => ({
+      planner: {
+        ...state.planner,
+        goal: { x, y },
+        algorithm: algo,
+        goalReached: false,
+      },
+    }));
+  },
+
+  sendClearGoal: () => {
+    const sender = get()._wsSender;
+    if (sender) {
+      sender({ type: "clear_goal" });
+    }
+    set((state) => ({
+      planner: { ...state.planner, goal: null, path: [], goalReached: false },
+    }));
+  },
+
+  sendPlannerAlgorithm: (algorithm) => {
+    const sender = get()._wsSender;
+    if (sender) {
+      sender({ type: "set_planner_algorithm", algorithm });
+    }
+    set((state) => ({
+      planner: { ...state.planner, algorithm },
+    }));
+  },
+
+  sendResetMap: () => {
+    const sender = get()._wsSender;
+    if (sender) {
+      sender({ type: "reset_map" });
+    }
+    set((state) => ({
+      planner: {
+        ...state.planner,
+        pose: { x: 0, y: 0, theta: 0 },
+        occupiedCells: [],
+        freeCells: [],
+        goal: null,
+        path: [],
+        goalReached: false,
+      },
     }));
   },
 
