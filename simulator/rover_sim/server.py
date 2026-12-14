@@ -182,6 +182,11 @@ class VirtualRoverServer:
                     )
                 elif msg_type == "ping":
                     self.firmware.handle_ping()
+                elif msg_type == "config":
+                    if "pid_kp" in msg:
+                        self.firmware.kp = float(msg["pid_kp"])
+                    if "pid_ki" in msg:
+                        self.firmware.ki = float(msg["pid_ki"])
                 elif msg_type == "sim_reset":
                     self.reset_arena(msg.get("arena"))
         finally:

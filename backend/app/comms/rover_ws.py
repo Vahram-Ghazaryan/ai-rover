@@ -131,6 +131,19 @@ class RoverWebSocketClient:
         """Immediately dispatch a stop command to the rover."""
         return await self.send_cmd("stop", 0)
 
+    async def send_config(
+        self,
+        pid_kp: float | None = None,
+        pid_ki: float | None = None,
+    ) -> bool:
+        """Push updated PID gains to the rover/simulator over WebSocket."""
+        payload: dict[str, Any] = {"type": "config", "seq": self._next_seq()}
+        if pid_kp is not None:
+            payload["pid_kp"] = float(pid_kp)
+        if pid_ki is not None:
+            payload["pid_ki"] = float(pid_ki)
+        return await self._send_json(payload)
+
     async def _heartbeat_loop(self, ws: ClientConnection) -> None:
         """Send 200 ms JSON ping when idle and measure WS protocol RTT."""
         while self._running and self._ws is ws:

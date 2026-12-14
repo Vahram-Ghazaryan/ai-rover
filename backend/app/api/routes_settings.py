@@ -75,6 +75,14 @@ async def patch_settings_endpoint(
     rows = await patch_db_settings(sf, updates)
     state.update_runtime_params(updates)
 
+    if "pid_kp" in updates or "pid_ki" in updates:
+        rover_ws = getattr(request.app.state, "rover_ws", None)
+        if rover_ws is not None:
+            await rover_ws.send_config(
+                pid_kp=updates.get("pid_kp"),
+                pid_ki=updates.get("pid_ki"),
+            )
+
     await broadcaster.broadcast_event(
         {"type": "settings_updated", "values": state.get_runtime_params()}
     )
