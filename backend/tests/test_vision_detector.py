@@ -16,7 +16,7 @@ from rover_sim.arenas import build_indoor_lab_arena
 from rover_sim.physics import RoverPhysics
 from rover_sim.renderer import CameraRenderer
 
-from app.core.config import AppSettings
+from app.core.config import AppSettings, RoverConfig
 from app.core.state import RoverState
 from app.main import create_app
 from app.vision.detector import (
@@ -136,7 +136,15 @@ def _get_free_port() -> int:
 
 @pytest.mark.asyncio
 async def test_video_stream_endpoint_overlay_query_param() -> None:
-    app = create_app(AppSettings())
+    app = create_app(
+        AppSettings(
+            rover=RoverConfig(
+                host="127.0.0.1",
+                ws_port=_get_free_port(),
+                stream_port=_get_free_port(),
+            )
+        )
+    )
     state: RoverState = app.state.rover_state
 
     raw_img = np.full((240, 320, 3), 40, dtype=np.uint8)

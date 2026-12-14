@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import time
+from typing import Any
 
 from app.comms.rover_ws import RoverWebSocketClient
 from app.core.state import VALID_MODES, NavigationMode, RoverState
@@ -24,11 +25,13 @@ class NavigationManager:
         rover_ws: RoverWebSocketClient,
         loop_hz: int = 20,
         manual_policy: ManualPolicy | None = None,
+        safety_logger: Any | None = None,
     ) -> None:
         self.state = state
         self.rover_ws = rover_ws
         self.loop_hz = max(1, loop_hz)
         self.manual_policy = manual_policy or ManualPolicy()
+        self.safety_logger = safety_logger
 
         self._policies: dict[str, BaseNavigationPolicy] = {
             "MANUAL": self.manual_policy,
@@ -66,10 +69,11 @@ class NavigationManager:
             raise ValueError(f"Invalid navigation mode: {mode}")
 
         async with self._mode_lock:
+            prev_mode = self.state.mode
             # Always send immediate stop before engaging any new policy or entering STOP
             await self.rover_ws.send_stop()
 
-            current_policy = self._policies.get(self.state.mode)
+            current_policy = self._policies.get(prev_mode)
             if current_policy is not None:
                 current_policy.reset()
 
@@ -79,10 +83,32 @@ class NavigationManager:
 
             self.state.set_mode(mode)
             logger.info("Navigation mode switched to %s", mode)
+            if prev_mode != mode and self.safety_logger is not None:
+                with contextlib.suppress(Exception):
+                    await self.safety_logger.log_event(
+                        event_type="MODE_CHANGE",
+                        severity="INFO",
+                        details={"from_mode": prev_mode, "to_mode": mode},
+                    )
 
     async def emergency_stop(self) -> None:
         """Force STOP mode and immediately dispatch stop command to the rover."""
+        prev_mode = self.state.mode
         await self.set_mode("STOP")
+        if self.safety_logger is not None:
+            telemetry = self.state.get_telemetry()
+            last_cmd = self.state.get_last_command()
+            with contextlib.suppress(Exception):
+                await self.safety_logger.log_event(
+                    event_type="EMERGENCY_STOP",
+                    severity="CRITICAL",
+                    details={
+                        "source": "operator_estop",
+                        "distance_cm": telemetry.distance_cm,
+                        "mode": prev_mode,
+                        "last_speed": int(last_cmd.get("speed", 0)),
+                    },
+                )
 
     def handle_manual_input(
         self,

@@ -60,6 +60,20 @@ class DashboardBroadcaster:
     def disconnect(self, websocket: WebSocket) -> None:
         self._clients.discard(websocket)
 
+    async def broadcast_event(self, payload: dict[str, Any]) -> None:
+        """Broadcast an immediate JSON event to all connected dashboard clients."""
+        if not self._clients:
+            return
+        raw = json.dumps(payload)
+        stale: list[WebSocket] = []
+        for ws in list(self._clients):
+            try:
+                await ws.send_text(raw)
+            except Exception:
+                stale.append(ws)
+        for ws in stale:
+            self._clients.discard(ws)
+
     async def _broadcast_loop(self) -> None:
         interval = 1.0 / self.broadcast_hz
         while self._running:
@@ -140,10 +154,35 @@ async def _handle_dashboard_message(
     elif msg_type == "recorder":
         enabled = bool(msg.get("enabled", False))
         session_tag = msg.get("session_tag")
-        state.set_session(
-            recorder_enabled=enabled,
-            recorder_tag=str(session_tag) if session_tag is not None else None,
-        )
+        dataset_logger = getattr(websocket.app.state, "dataset_logger", None)
+        if dataset_logger is not None:
+            if enabled:
+                session_info = state.get_session_info()
+                session_id = session_info.session_id
+                if session_id is None:
+                    sf = getattr(websocket.app.state, "db_session_factory", None)
+                    if sf is not None:
+                        from app.db.repositories import start_db_session
+
+                        with contextlib.suppress(Exception):
+                            row = await start_db_session(
+                                sf,
+                                name=str(session_tag) if session_tag else "Recorded Run",
+                                mode=state.mode,
+                            )
+                            session_id = row.id
+                            state.set_session(session_id=row.id, name=row.name)
+                await dataset_logger.start_recording(
+                    session_id=session_id,
+                    session_tag=str(session_tag) if session_tag is not None else None,
+                )
+            else:
+                await dataset_logger.stop_recording()
+        else:
+            state.set_session(
+                recorder_enabled=enabled,
+                recorder_tag=str(session_tag) if session_tag is not None else None,
+            )
     elif msg_type == "set_throttle":
         max_throttle = msg.get("max_throttle")
         if max_throttle is not None:

@@ -29,12 +29,14 @@ class RoverWebSocketClient:
         heartbeat_interval_ms: int = 200,
         min_backoff_s: float = 0.5,
         max_backoff_s: float = 2.0,
+        safety_logger: Any | None = None,
     ) -> None:
         self.state = state
         self.url = f"ws://{host}:{port}{path}"
         self.heartbeat_interval_s = max(0.05, heartbeat_interval_ms / 1000.0)
         self.min_backoff_s = min_backoff_s
         self.max_backoff_s = max_backoff_s
+        self.safety_logger = safety_logger
 
         self._running = False
         self._task: asyncio.Task[None] | None = None
@@ -42,6 +44,8 @@ class RoverWebSocketClient:
         self._send_lock = asyncio.Lock()
         self._seq: int = 0
         self._last_tx_time: float = 0.0
+        self._last_estop_state: bool = False
+        self._had_connected_once: bool = False
 
     def start(self) -> None:
         """Start the persistent WebSocket client background task."""
@@ -169,6 +173,21 @@ class RoverWebSocketClient:
             msg_type = msg.get("type")
             if msg_type == "telemetry":
                 self.state.update_telemetry(msg)
+                estop_now = bool(msg.get("emergency_stop", False))
+                if estop_now and not self._last_estop_state and self.safety_logger is not None:
+                    last_cmd = self.state.get_last_command()
+                    with contextlib.suppress(Exception):
+                        await self.safety_logger.log_event(
+                            event_type="EMERGENCY_STOP",
+                            severity="CRITICAL",
+                            details={
+                                "source": "rover_telemetry",
+                                "distance_cm": float(msg.get("distance_cm", 0.0)),
+                                "mode": self.state.mode,
+                                "last_speed": int(last_cmd.get("speed", 0)),
+                            },
+                        )
+                self._last_estop_state = estop_now
             elif msg_type == "pong" and "ts" in msg:
                 rtt_ms = max(0.0, time.time() * 1000.0 - float(msg["ts"]))
                 self.state.set_ws_rtt(rtt_ms)
@@ -186,6 +205,14 @@ class RoverWebSocketClient:
                     self._ws = ws
                     self._last_tx_time = time.monotonic()
                     self.state.set_connection_status("CONNECTED")
+                    if self._had_connected_once and self.safety_logger is not None:
+                        with contextlib.suppress(Exception):
+                            await self.safety_logger.log_event(
+                                event_type="WIFI_RECONNECT",
+                                severity="INFO",
+                                details={"url": self.url},
+                            )
+                    self._had_connected_once = True
                     backoff = self.min_backoff_s
                     logger.info("Connected to rover WebSocket at %s", self.url)
 
@@ -209,6 +236,13 @@ class RoverWebSocketClient:
                 break
 
             self.state.set_connection_status("RECONNECTING")
+            if self._had_connected_once and self.safety_logger is not None:
+                with contextlib.suppress(Exception):
+                    await self.safety_logger.log_event(
+                        event_type="WIFI_LOST",
+                        severity="WARN",
+                        details={"url": self.url},
+                    )
             await asyncio.sleep(backoff)
             backoff = min(self.max_backoff_s, backoff * 2.0)
 
