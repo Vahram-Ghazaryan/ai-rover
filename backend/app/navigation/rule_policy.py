@@ -6,8 +6,13 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from typing import TYPE_CHECKING
+
 from app.core.state import RoverState
 from app.navigation.base import BaseNavigationPolicy, ControlAction, Observation
+
+if TYPE_CHECKING:
+    from app.navigation.odometry_mapper import OdometryMapper
 
 
 @dataclass(slots=True)
@@ -24,12 +29,13 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
 
     REVERSE_DURATION_S = 0.400
     PIVOT_DURATION_S = 0.450
-    CAUTION_HOLD_S = 0.500
+    CAUTION_HOLD_S = 0.600
     HYSTERESIS_MARGIN = 0.20
 
     def __init__(
         self,
         state: RoverState | None = None,
+        mapper: OdometryMapper | None = None,
         safe_stop_cm: float = 20.0,
         caution_cm: float = 40.0,
         default_cruise_speed: int = 60,
@@ -39,6 +45,7 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._state = state
+        self._mapper = mapper
         self._safe_stop_cm = safe_stop_cm
         self._caution_cm = caution_cm
         self._default_cruise_speed = default_cruise_speed
@@ -52,9 +59,14 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
         self._escape_phase_until: float = 0.0
         self._escape_pivot_dir: str = "left"
 
-        # Rule 2 anti-oscillation hysteresis state
+        # Rule 2 anti-oscillation & wall-clearance commitment state
         self._last_caution_dir: str | None = None
         self._caution_hold_until: float = 0.0
+        self._caution_turn_until: float = 0.0
+
+        # Stall detection against walls/corners
+        self._last_action_dir: str = "stop"
+        self._stall_since: float | None = None
 
     def reset(self) -> None:
         """Reset escape state machine and hysteresis on mode transitions."""
@@ -63,6 +75,9 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
         self._escape_pivot_dir = "left"
         self._last_caution_dir = None
         self._caution_hold_until = 0.0
+        self._caution_turn_until = 0.0
+        self._last_action_dir = "stop"
+        self._stall_since = None
 
     def _get_thresholds(self) -> tuple[float, float, int, float]:
         if self._state is not None:
@@ -157,8 +172,15 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
             ):
                 return "right"
 
-        if abs(left_score - right_score) <= 1e-6:
-            chosen = self._last_caution_dir or "left"
+        if abs(left_score - right_score) <= 0.05:
+            if self._mapper is not None:
+                map_dir, left_clr, right_clr = self._mapper.get_clearer_direction()
+                if abs(left_clr - right_clr) > 0.15:
+                    chosen = map_dir
+                else:
+                    chosen = self._last_caution_dir or map_dir
+            else:
+                chosen = self._last_caution_dir or "left"
         else:
             chosen = "left" if left_score < right_score else "right"
 
@@ -175,45 +197,75 @@ class RuleBasedYoloPolicy(BaseNavigationPolicy):
         # Continue active Rule 1 timed escape maneuver if in progress
         if self._escape_phase == "reverse":
             if now < self._escape_phase_until:
+                self._last_action_dir = "backward"
                 return ControlAction(direction="backward", speed=45)
             # Transition from reverse -> pivot toward clearer side
             self._escape_pivot_dir = self._choose_clearer_side(zones, now, use_hysteresis=False)
             self._escape_phase = "pivot"
             self._escape_phase_until = now + self.PIVOT_DURATION_S
+            self._last_action_dir = self._escape_pivot_dir
             return ControlAction(direction=self._escape_pivot_dir, speed=55)
 
         if self._escape_phase == "pivot":
             if now < self._escape_phase_until:
+                self._last_action_dir = self._escape_pivot_dir
                 return ControlAction(direction=self._escape_pivot_dir, speed=55)
             self._escape_phase = "idle"
 
-        # Rule 1 — Critical Ultrasonic Reflex
-        if obs.emergency_stop or obs.distance_cm < safe_stop_cm:
+        # Detect encoder stall while commanding forward (e.g. grazing wall/corner)
+        is_stalled = False
+        if self._last_action_dir == "forward" and obs.left_tps < 1.0 and obs.right_tps < 1.0:
+            if self._stall_since is None:
+                self._stall_since = now
+            elif (now - self._stall_since) >= 0.40:
+                is_stalled = True
+        else:
+            self._stall_since = None
+
+        # Rule 1 — Critical Ultrasonic Reflex or Stall
+        if obs.emergency_stop or obs.distance_cm < safe_stop_cm or is_stalled:
             self._escape_phase = "reverse"
             self._escape_phase_until = now + self.REVERSE_DURATION_S
             self._last_caution_dir = None
+            self._caution_turn_until = 0.0
+            self._stall_since = None
+            self._last_action_dir = "backward"
             return ControlAction(direction="backward", speed=45)
 
-        # Rule 2 — Caution Zone (ultrasonic caution or close center obstacle)
-        if obs.distance_cm < caution_cm or zones["center"].max_proximity > 0.75:
+        # Rule 2 — Caution Zone (ultrasonic caution, close center obstacle, or committed wall turn)
+        in_caution = obs.distance_cm < caution_cm or zones["center"].max_proximity > 0.75
+        holding_wall_turn = (
+            self._last_caution_dir is not None
+            and now < self._caution_turn_until
+            and obs.distance_cm < (caution_cm + 25.0)
+        )
+        if in_caution or holding_wall_turn:
             turn_dir = self._choose_clearer_side(zones, now, use_hysteresis=True)
+            if in_caution and now >= self._caution_turn_until:
+                self._caution_turn_until = now + 0.55
+            self._last_action_dir = turn_dir
             return ControlAction(direction=turn_dir, speed=50)
 
-        # Clear caution hysteresis once out of caution zone
+        # Clear caution hysteresis once out of caution zone and turn committed
         self._last_caution_dir = None
+        self._caution_turn_until = 0.0
 
         # Rule 3 — Side Grazing Obstacle (Left or Right obstacle with p > 0.80)
         left_p = zones["left"].max_proximity
         right_p = zones["right"].max_proximity
         if left_p > 0.80 or right_p > 0.80:
             if left_p >= right_p:
+                self._last_action_dir = "right"
                 return ControlAction(direction="right", speed=40)
+            self._last_action_dir = "left"
             return ControlAction(direction="left", speed=40)
 
         # Rule 4 — Clear Corridor (linearly taper cruise_speed -> 40 in [caution_cm, 70 cm))
         if obs.distance_cm < 70.0 and 70.0 > caution_cm:
             ratio = max(0.0, min(1.0, (obs.distance_cm - caution_cm) / (70.0 - caution_cm)))
             tapered_speed = int(round(40 + (cruise_speed - 40) * ratio))
+            self._last_action_dir = "forward"
             return ControlAction(direction="forward", speed=tapered_speed)
 
+        self._last_action_dir = "forward"
         return ControlAction(direction="forward", speed=cruise_speed)

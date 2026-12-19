@@ -71,7 +71,10 @@ def create_app(
         planner=nav_manager.planner,
         device="cpu",
     )
-    nav_manager.register_policy("AUTO_RULE", RuleBasedYoloPolicy(state=rover_state))
+    nav_manager.register_policy(
+        "AUTO_RULE",
+        RuleBasedYoloPolicy(state=rover_state, mapper=nav_manager.mapper),
+    )
     nav_manager.register_policy("AUTO_CNN", cnn_policy)
     nav_manager.register_policy("AUTO_RL", rl_policy)
     broadcaster = DashboardBroadcaster(state=rover_state, broadcast_hz=20)

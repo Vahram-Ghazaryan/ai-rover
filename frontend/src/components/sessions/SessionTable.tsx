@@ -79,10 +79,10 @@ export function SessionTable({
 
   return (
     <div className="card-surface flex flex-col overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3">
         <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-sky-600" />
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+          <Database className="h-4 w-4 text-zinc-500" />
+          <h2 className="text-xs font-semibold text-zinc-800">
             Mission History ({total})
           </h2>
         </div>
@@ -161,7 +161,7 @@ export function SessionTable({
                     </td>
                     <td className="px-3 py-3">
                       <span
-                        className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${modeClass}`}
+                        className={`inline-block rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${modeClass}`}
                       >
                         {s.mode}
                       </span>

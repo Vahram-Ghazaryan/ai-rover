@@ -26,16 +26,16 @@ const UltrasonicGauge = memo(function UltrasonicGauge() {
   const fillPct = Math.max(2, Math.min(100, (distanceCm / 200) * 100));
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm">
+    <div className="flex flex-col justify-between rounded-lg border border-zinc-200/90 bg-white p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <Radar className="h-3.5 w-3.5 text-slate-400" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600">
+          <Radar className="h-3.5 w-3.5 text-zinc-400" />
           HC-SR04 Range
         </span>
         {isBrake && (
           <span
             data-testid="obstacle-brake-badge"
-            className="flex animate-pulse items-center gap-1 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+            className="flex animate-pulse items-center gap-1 rounded bg-rose-600 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white"
           >
             <AlertTriangle className="h-3 w-3" />
             OBSTACLE BRAKE
@@ -44,15 +44,15 @@ const UltrasonicGauge = memo(function UltrasonicGauge() {
       </div>
 
       <div className="my-1 flex items-baseline gap-1.5">
-        <span className={`font-mono text-2xl font-bold ${textColor}`}>
+        <span className={`font-mono text-2xl font-semibold tabular-nums ${textColor}`}>
           {distanceCm.toFixed(1)}
         </span>
-        <span className="font-mono text-xs text-slate-400">cm</span>
+        <span className="font-mono text-xs text-zinc-400">cm</span>
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+      <div className="h-1.5 w-full overflow-hidden rounded bg-zinc-100">
         <div
-          className={`h-full rounded-full transition-all duration-100 ${barColor}`}
+          className={`h-full rounded transition-all duration-100 ${barColor}`}
           style={{ width: `${fillPct}%` }}
         />
       </div>
@@ -68,27 +68,27 @@ const OdometryReadout = memo(function OdometryReadout() {
   const rightTps = useRoverStore((s) => s.telemetry.rightTps);
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm">
+    <div className="flex flex-col justify-between rounded-lg border border-zinc-200/90 bg-white p-3">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <Compass className="h-3.5 w-3.5 text-slate-400" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600">
+          <Compass className="h-3.5 w-3.5 text-zinc-400" />
           LM393 Odometry
         </span>
-        <span className="font-mono text-[10px] text-slate-400">
+        <span className="font-mono text-[10px] tabular-nums text-zinc-400">
           L:{leftTicks} / R:{rightTicks}
         </span>
       </div>
 
       <div className="my-1 flex items-baseline gap-1.5">
-        <span className="font-mono text-2xl font-bold text-slate-900">
+        <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
           {distanceMeters.toFixed(2)}
         </span>
-        <span className="font-mono text-xs text-slate-400">m</span>
+        <span className="font-mono text-xs text-zinc-400">m</span>
       </div>
 
-      <div className="flex items-center justify-between font-mono text-[11px] font-medium">
-        <span className="text-emerald-600">L: {leftTps.toFixed(1)} tps</span>
-        <span className="text-sky-600">R: {rightTps.toFixed(1)} tps</span>
+      <div className="flex items-center justify-between font-mono text-[11px] font-medium tabular-nums">
+        <span className="text-emerald-700">L: {leftTps.toFixed(1)} tps</span>
+        <span className="text-sky-700">R: {rightTps.toFixed(1)} tps</span>
       </div>
     </div>
   );
@@ -125,16 +125,14 @@ const WheelSyncSparkline = memo(function WheelSyncSparkline() {
   const rightPath = buildSparklinePath(rightVals, width, height, maxTps);
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm">
-      <div className="flex items-center justify-between text-[11px]">
-        <span className="font-bold uppercase tracking-wider text-slate-500">
-          15s Wheel Sync (TPS)
-        </span>
-        <div className="flex items-center gap-2 font-mono text-[10px] font-semibold">
-          <span className="flex items-center gap-1 text-emerald-600">
+    <div className="flex flex-col justify-between rounded-lg border border-zinc-200/90 bg-white p-3">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-zinc-600">15s Wheel Sync (TPS)</span>
+        <div className="flex items-center gap-2 font-mono text-[10px] font-medium">
+          <span className="flex items-center gap-1 text-emerald-700">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />L
           </span>
-          <span className="flex items-center gap-1 text-sky-600">
+          <span className="flex items-center gap-1 text-sky-700">
             <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />R
           </span>
         </div>
@@ -161,13 +159,13 @@ const SafetyEventsTicker = memo(function SafetyEventsTicker() {
   const events = useRoverStore((s) => s.safetyEvents);
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm">
+    <div className="flex flex-col rounded-lg border border-zinc-200/90 bg-white p-3">
       <div className="mb-1 flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <ShieldAlert className="h-3.5 w-3.5 text-slate-400" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600">
+          <ShieldAlert className="h-3.5 w-3.5 text-zinc-400" />
           Safety Events
         </span>
-        <span className="rounded bg-slate-100 px-1.5 font-mono text-[10px] font-semibold text-slate-500">
+        <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 font-mono text-[10px] font-medium text-zinc-500">
           {events.length}
         </span>
       </div>
@@ -204,7 +202,7 @@ const SafetyEventsTicker = memo(function SafetyEventsTicker() {
 
 export const TelemetryStrip = memo(function TelemetryStrip() {
   return (
-    <section className="grid h-32 shrink-0 grid-cols-1 gap-3 border-t border-slate-200/80 bg-slate-50/70 px-3 py-2.5 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="grid h-32 shrink-0 grid-cols-1 gap-2.5 border-t border-zinc-200 bg-[#f6f7f9] px-3 py-2.5 sm:grid-cols-2 lg:grid-cols-4">
       <UltrasonicGauge />
       <OdometryReadout />
       <WheelSyncSparkline />

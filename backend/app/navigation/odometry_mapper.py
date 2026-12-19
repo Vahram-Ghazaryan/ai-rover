@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import threading
+from collections import deque
 from dataclasses import dataclass
 from typing import Any
 
@@ -286,6 +287,93 @@ class OdometryMapper:
                 if self._grid[gy, gx] != CELL_OCCUPIED:
                     self._version += 1
                 self._grid[gy, gx] = CELL_OCCUPIED
+
+    def get_clearer_direction(self, max_range_m: float = 2.5) -> tuple[str, float, float]:
+        """Compare free-space clearance on left (+20..+90 deg) vs right (-20..-90 deg)."""
+        with self._lock:
+            px, py, ptheta = self._pose.x, self._pose.y, self._pose.theta
+
+            def _fan_clearance(angles_deg: tuple[int, ...]) -> float:
+                total = 0.0
+                for deg in angles_deg:
+                    ang = ptheta + math.radians(deg)
+                    ca, sa = math.cos(ang), math.sin(ang)
+                    clear = max_range_m
+                    d = 0.15
+                    while d <= max_range_m:
+                        cell = self.world_to_grid(px + d * ca, py + d * sa)
+                        if cell is None:
+                            clear = d
+                            break
+                        if self._grid[cell[1], cell[0]] == CELL_OCCUPIED:
+                            clear = d
+                            break
+                        d += 0.10
+                    total += clear
+                return total / len(angles_deg)
+
+            left_clear = _fan_clearance((20, 35, 50, 65, 80))
+            right_clear = _fan_clearance((-20, -35, -50, -65, -80))
+            chosen = "left" if left_clear >= right_clear else "right"
+            return chosen, left_clear, right_clear
+
+    def find_bfs_frontier_target(
+        self,
+        min_dist_m: float = 0.80,
+        max_dist_m: float = 4.50,
+    ) -> tuple[float, float] | None:
+        """Find nearest reachable unexplored (CELL_UNKNOWN) frontier using BFS."""
+        inflated = self.get_inflated_grid()
+        with self._lock:
+            start = self.world_to_grid(self._pose.x, self._pose.y)
+            if start is None:
+                return None
+            sx, sy = start
+            min_cells_sq = (min_dist_m / self.cell_size_m) ** 2
+            max_cells_sq = (max_dist_m / self.cell_size_m) ** 2
+
+            # Stride 2 cells (~10 cm) for fast BFS frontier discovery
+            step = 2
+            queue: deque[tuple[int, int]] = deque([(sx, sy)])
+            visited: set[tuple[int, int]] = {(sx, sy)}
+
+            while queue:
+                cx, cy = queue.popleft()
+                dx_s = cx - sx
+                dy_s = cy - sy
+                d2 = dx_s * dx_s + dy_s * dy_s
+
+                if d2 >= min_cells_sq and self._grid[cy, cx] == CELL_UNKNOWN and not inflated[cy, cx]:
+                    # Ensure surrounding 5x5 neighborhood is mostly unexplored & obstacle-free
+                    unk_count = 0
+                    occ_near = False
+                    for ny in range(max(0, cy - 2), min(self.grid_cells, cy + 3)):
+                        for nx in range(max(0, cx - 2), min(self.grid_cells, cx + 3)):
+                            if inflated[ny, nx]:
+                                occ_near = True
+                                break
+                            if self._grid[ny, nx] == CELL_UNKNOWN:
+                                unk_count += 1
+                        if occ_near:
+                            break
+                    if not occ_near and unk_count >= 18:
+                        return self.grid_to_world(cx, cy)
+
+                if d2 >= max_cells_sq:
+                    continue
+
+                for ddx, ddy in ((step, 0), (-step, 0), (0, step), (0, -step)):
+                    nx, ny = cx + ddx, cy + ddy
+                    if not (0 <= nx < self.grid_cells and 0 <= ny < self.grid_cells):
+                        continue
+                    if (nx, ny) in visited:
+                        continue
+                    if inflated[ny, nx]:
+                        continue
+                    visited.add((nx, ny))
+                    queue.append((nx, ny))
+
+            return None
 
     def get_inflated_grid(self) -> np.ndarray:
         """Return a boolean (H, W) grid where True indicates an occupied/inflated cell."""

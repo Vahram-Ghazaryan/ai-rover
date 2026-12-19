@@ -274,19 +274,19 @@ const OdometryMapCanvas = memo(function OdometryMapCanvas({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`aspect-square cursor-grab rounded-xl border border-slate-200 bg-slate-50 shadow-inner active:cursor-grabbing ${
+        className={`aspect-square cursor-grab rounded-md border border-zinc-200 bg-zinc-50 active:cursor-grabbing ${
           expanded ? "h-full max-h-full w-auto max-w-full" : "w-full max-w-[290px]"
         }`}
         title="Scroll to zoom, drag to pan, click to set navigation goal"
       />
-      <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-white/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-slate-400 shadow-sm">
+      <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded border border-zinc-200 bg-white/95 px-1.5 py-0.5 font-mono text-[9px] font-medium text-zinc-400">
         FWD
       </span>
       {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
         <button
           type="button"
           onClick={handleResetView}
-          className="absolute bottom-2 right-2 rounded-md border border-slate-200 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 shadow-sm hover:bg-white hover:text-slate-900"
+          className="absolute bottom-2 right-2 rounded border border-zinc-200 bg-white/95 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 hover:bg-white hover:text-zinc-900"
           title="Reset zoom and pan"
         >
           {zoom.toFixed(1)}x ↺
@@ -334,10 +334,8 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
   const renderHeader = (isModal: boolean) => (
     <div className="mb-2.5 flex items-center justify-between gap-2">
       <div className="flex items-center gap-1.5">
-        <Compass className="h-4 w-4 text-sky-600" />
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
-          Odometry Map
-        </span>
+        <Compass className="h-3.5 w-3.5 text-zinc-500" />
+        <span className="text-xs font-semibold text-zinc-700">Odometry Map</span>
       </div>
 
       <div className="flex items-center gap-1">
@@ -346,10 +344,10 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
             key={algo}
             type="button"
             onClick={() => handleAlgoChange(algo)}
-            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold uppercase transition-colors ${
+            className={`rounded px-2 py-0.5 font-mono text-[10px] font-medium uppercase transition-colors ${
               planner.algorithm === algo
-                ? "border border-sky-200 bg-sky-50 text-sky-700"
-                : "border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                ? "border border-sky-300 bg-sky-50 text-sky-800"
+                : "border border-zinc-200 bg-zinc-50 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
             }`}
           >
             {algo === "astar" ? "A*" : "Dijkstra"}
@@ -359,7 +357,7 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
           <button
             type="button"
             onClick={sendClearGoal}
-            className="rounded-md border border-slate-200 bg-slate-50 p-1 text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+            className="rounded border border-zinc-200 bg-zinc-50 p-1 text-zinc-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
             title="Clear Goal"
           >
             <X className="h-3.5 w-3.5" />
@@ -368,7 +366,7 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
         <button
           type="button"
           onClick={sendResetMap}
-          className="rounded-md border border-slate-200 bg-slate-50 p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className="rounded border border-zinc-200 bg-zinc-50 p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
           title="Reset Odometry Map"
         >
           <RotateCcw className="h-3.5 w-3.5" />
@@ -376,7 +374,7 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
         <button
           type="button"
           onClick={() => setExpanded(!isModal)}
-          className="rounded-md border border-slate-200 bg-slate-50 p-1 text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700"
+          className="rounded border border-zinc-200 bg-zinc-50 p-1 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900"
           title={isModal ? "Close Fullscreen Map (Esc)" : "Expand Map Fullscreen"}
         >
           {isModal ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -443,19 +441,19 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
             aria-modal="true"
             aria-labelledby="goal-reached-title"
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-6 w-6" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="goal-reached-title" className="text-base font-bold text-slate-900">
-                Target Reached!
+              <h3 id="goal-reached-title" className="text-sm font-semibold text-zinc-900">
+                Target Reached
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-zinc-500">
                 The rover has arrived at the target destination and switched to{" "}
                 <span className="font-mono font-semibold text-rose-600">STOP</span> mode.
               </p>
               {planner.goal && (
-                <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-700">
+                <div className="mt-2 inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-zinc-50 px-2 py-1 font-mono text-[11px] font-medium text-zinc-700">
                   <Target className="h-3.5 w-3.5 text-emerald-600" />
                   <span>
                     ({planner.goal.x.toFixed(2)}, {planner.goal.y.toFixed(2)}) m
@@ -470,14 +468,14 @@ export const MiniMapOverlay = memo(function MiniMapOverlay() {
                   sendClearGoal();
                   setGoalModalOpen(false);
                 }}
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="flex-1 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
               >
                 Clear Goal
               </button>
               <button
                 type="button"
                 onClick={() => setGoalModalOpen(false)}
-                className="flex-1 rounded-xl border border-emerald-600 bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                className="flex-1 rounded-md border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
               >
                 OK
               </button>

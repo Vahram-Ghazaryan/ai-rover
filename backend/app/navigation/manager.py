@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import math
 import time
 from typing import Any
 
@@ -12,8 +13,9 @@ from app.comms.rover_ws import RoverWebSocketClient
 from app.core.state import VALID_MODES, NavigationMode, RoverState
 from app.navigation.base import BaseNavigationPolicy, ControlAction, Observation
 from app.navigation.manual_policy import ManualPolicy
-from app.navigation.odometry_mapper import OdometryMapper
+from app.navigation.odometry_mapper import OdometryMapper, wrap_angle
 from app.navigation.path_planner import GoalNavigationPolicy, PathPlanner
+from app.navigation.rule_policy import RuleBasedYoloPolicy
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +43,11 @@ class NavigationManager:
         self.mapper = OdometryMapper()
         self.planner = PathPlanner(self.mapper)
         self.goal_policy = GoalNavigationPolicy(self.mapper, self.planner)
+        self._clear_corridor_policy = RuleBasedYoloPolicy(
+            state=self.state, mapper=self.mapper
+        )
+        self._explore_target: tuple[float, float] | None = None
+        self._explore_target_until: float = 0.0
         self.state.set_map_snapshot_provider(self.get_map_snapshot)
 
         self._mode_lock = asyncio.Lock()
@@ -112,6 +119,9 @@ class NavigationManager:
             next_policy = self._policies.get(mode)
             if next_policy is not None:
                 next_policy.reset()
+            self._clear_corridor_policy.reset()
+            self._explore_target = None
+            self._explore_target_until = 0.0
 
             self.state.set_mode(mode)
             logger.info("Navigation mode switched to %s", mode)
@@ -219,6 +229,50 @@ class NavigationManager:
         if policy is self.goal_policy and self.planner.goal_reached:
             await self.set_mode("STOP")
             return
+
+        # Default BFS frontier exploration when no user target is set across autonomous modes:
+        # drives toward unexplored interior space instead of looping around outer walls.
+        if mode in ("AUTO_RULE", "AUTO_CNN", "AUTO_RL") and self.planner.goal is None:
+            now = time.monotonic()
+            pose = self.mapper.pose
+            need_new_frontier = (
+                self._explore_target is None
+                or now >= self._explore_target_until
+                or math.hypot(
+                    self._explore_target[0] - pose.x,
+                    self._explore_target[1] - pose.y,
+                )
+                < 0.35
+            )
+            if need_new_frontier:
+                self._explore_target = self.mapper.find_bfs_frontier_target()
+                self._explore_target_until = now + 4.0
+
+            caution_cm = float(self.state.get_runtime_params().get("caution_cm", 40.0))
+            hazard_ahead = (
+                obs.emergency_stop
+                or (0.0 < obs.distance_cm < caution_cm)
+                or self._clear_corridor_policy._escape_phase != "idle"
+            )
+            if mode in ("AUTO_CNN", "AUTO_RL") and (hazard_ahead or action.direction == "stop"):
+                action = self._clear_corridor_policy.compute_action(obs)
+            elif (
+                self._explore_target is not None
+                and not hazard_ahead
+                and action.direction == "forward"
+            ):
+                # Steer toward nearest BFS unexplored frontier
+                target_heading = math.atan2(
+                    self._explore_target[1] - pose.y,
+                    self._explore_target[0] - pose.x,
+                )
+                heading_err = wrap_angle(target_heading - pose.theta)
+                if abs(heading_err) > 0.35:
+                    action = ControlAction(
+                        direction="left" if heading_err > 0.0 else "right",
+                        speed=48,
+                    )
+
         action = self._apply_safety_guard(action, obs)
 
         if action.is_differential:

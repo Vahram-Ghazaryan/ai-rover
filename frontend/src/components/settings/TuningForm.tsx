@@ -122,27 +122,27 @@ export function TuningForm() {
   };
 
   const inputClass =
-    "rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-emerald-400 focus:bg-white focus:outline-none";
+    "rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-sm text-zinc-900 focus:border-zinc-400 focus:bg-white focus:outline-none";
 
   return (
     <form onSubmit={onSubmit} className="card-surface flex flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700">
             <Sliders className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+            <h2 className="text-sm font-semibold text-zinc-900">
               Live Navigation &amp; PID Tuning
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-500">
               Persisted to PostgreSQL and hot-reloaded into RuleBasedYoloPolicy, VisionWorker &amp; Rover PI.
             </p>
           </div>
         </div>
 
         {toastMsg && (
-          <div className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+          <div className="flex items-center gap-1.5 rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>{toastMsg}</span>
           </div>
@@ -245,12 +245,12 @@ export function TuningForm() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3.5">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 pt-3.5">
         <button
           type="button"
           disabled={loading || saving}
           onClick={handleReset}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset to Defaults</span>
@@ -258,7 +258,7 @@ export function TuningForm() {
         <button
           type="submit"
           disabled={loading || saving}
-          className="flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-md border border-zinc-900 bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>{saving ? "Saving..." : "Save & Apply Live"}</span>

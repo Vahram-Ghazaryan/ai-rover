@@ -19,13 +19,11 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
   const setResolution = useRoverStore((s) => s.setResolution);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-white px-4 py-2.5">
-      <div className="flex items-center gap-2.5">
-        <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/40" />
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-          OV2640 Live Feed
-        </span>
-        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3.5 py-2">
+      <div className="flex items-center gap-2">
+        <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+        <span className="text-xs font-semibold text-zinc-800">OV2640 Live Feed</span>
+        <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
           {resolution === "QVGA" ? "320×240" : "640×480"}
         </span>
       </div>
@@ -34,10 +32,10 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setShowBoxes(!showBoxes)}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
             showBoxes
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+              : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
           }`}
           title="Toggle YOLOv8 Bounding Boxes"
         >
@@ -48,10 +46,10 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setShowCorridorGrid(!showCorridorGrid)}
-          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
             showCorridorGrid
-              ? "border-sky-200 bg-sky-50 text-sky-700"
-              : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              ? "border-sky-300 bg-sky-50 text-sky-800"
+              : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
           }`}
           title="Toggle Left / Center / Right Corridor Grid"
         >
@@ -62,7 +60,7 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setResolution(resolution === "QVGA" ? "VGA" : "QVGA")}
-          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          className="flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
           title="Switch Camera Resolution (QVGA / VGA)"
         >
           <Maximize2 className="h-3 w-3" />
@@ -72,7 +70,7 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={onRefreshStream}
-          className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          className="rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900"
           title="Reconnect Video Stream"
         >
           <RefreshCw className="h-3.5 w-3.5" />
@@ -91,13 +89,13 @@ const CorridorOverlay = memo(function CorridorOverlay() {
       {/* Left 33% / Center 34% / Right 33% sector dividers */}
       <div className="absolute bottom-0 left-[33.33%] top-0 w-px border-l border-dashed border-sky-300/60" />
       <div className="absolute bottom-0 left-[66.67%] top-0 w-px border-l border-dashed border-sky-300/60" />
-      <div className="absolute left-2.5 top-2.5 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 shadow-sm backdrop-blur-sm">
+      <div className="absolute left-2 top-2 rounded bg-white/90 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-700">
         LEFT
       </div>
-      <div className="absolute left-1/2 top-2.5 -translate-x-1/2 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
+      <div className="absolute left-1/2 top-2 -translate-x-1/2 rounded bg-white/90 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700">
         CENTER CORRIDOR
       </div>
-      <div className="absolute right-2.5 top-2.5 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 shadow-sm backdrop-blur-sm">
+      <div className="absolute right-2 top-2 rounded bg-white/90 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-700">
         RIGHT
       </div>
     </div>

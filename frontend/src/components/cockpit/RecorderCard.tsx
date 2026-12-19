@@ -15,15 +15,15 @@ export const RecorderCard = memo(function RecorderCard() {
   return (
     <section className="card-surface flex flex-col gap-2.5 p-3.5">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          <FolderOutput className="h-3.5 w-3.5 text-slate-400" />
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700">
+          <FolderOutput className="h-3.5 w-3.5 text-zinc-400" />
           Dataset Recorder (10 Hz)
         </span>
         <span
-          className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
             enabled
               ? "animate-pulse border-rose-200 bg-rose-50 text-rose-700"
-              : "border-slate-200 bg-slate-50 text-slate-500"
+              : "border-zinc-200 bg-zinc-50 text-zinc-500"
           }`}
         >
           {recordedFrames} samples
@@ -38,16 +38,16 @@ export const RecorderCard = memo(function RecorderCard() {
           disabled={enabled}
           placeholder="session_tag"
           aria-label="Recording session tag"
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none disabled:opacity-60"
         />
 
         <button
           type="button"
           onClick={() => sendRecorderToggle(!enabled, sessionTag)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
             enabled
-              ? "border-rose-600 bg-rose-600 text-white shadow-sm hover:bg-rose-700"
-              : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+              ? "border-rose-700 bg-rose-600 text-white hover:bg-rose-700"
+              : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"
           }`}
         >
           {enabled ? (
@@ -64,11 +64,11 @@ export const RecorderCard = memo(function RecorderCard() {
         </button>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-400">
-        <span>JPEG + JSONL synchronized</span>
+      <div className="flex items-center justify-between text-[11px] text-zinc-400">
+        <span>JPEG + JSONL synced</span>
         <Link
           href="/sessions"
-          className="flex items-center gap-1 font-semibold text-emerald-600 hover:text-emerald-700"
+          className="flex items-center gap-1 font-medium text-zinc-700 hover:text-zinc-950"
         >
           <span>Inspect Sessions</span>
           <ExternalLink className="h-3 w-3" />
