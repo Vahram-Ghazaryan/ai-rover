@@ -38,7 +38,6 @@ export function ModelRegistry() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Registration form state
   const [name, setName] = useState("");
   const [phase, setPhase] = useState<ModelPhase>("YOLO");
   const [version, setVersion] = useState("1.0");
@@ -137,25 +136,31 @@ export function ModelRegistry() {
     }
   };
 
+  const fieldInput =
+    "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-sky-400 focus:outline-none";
+
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-800/90 bg-slate-900/60 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-sky-400" />
+    <div className="card-surface flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600">
+            <Cpu className="h-4 w-4" />
+          </div>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
               AI Model Registry &amp; Hot-Swap
             </h2>
-            <p className="text-xs text-slate-400">
-              Register weights from <code className="text-slate-300">ml/weights/</code> and
-              hot-swap active checkpoints without downtime.
+            <p className="text-xs text-slate-500">
+              Register weights from{" "}
+              <code className="rounded bg-slate-100 px-1 py-0.5 text-slate-700">ml/weights/</code>{" "}
+              and hot-swap active checkpoints without downtime.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {toastMsg && (
-            <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+            <div className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>{toastMsg}</span>
             </div>
@@ -163,7 +168,7 @@ export function ModelRegistry() {
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+            className="flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100"
           >
             {showForm ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
             <span>{showForm ? "Cancel" : "Register Weights"}</span>
@@ -172,7 +177,7 @@ export function ModelRegistry() {
       </div>
 
       {errorMsg && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
           {errorMsg}
         </div>
       )}
@@ -180,24 +185,24 @@ export function ModelRegistry() {
       {showForm && (
         <form
           onSubmit={handleRegister}
-          className="grid grid-cols-1 gap-3 rounded-lg border border-slate-700/80 bg-slate-950/70 p-4 sm:grid-cols-2 lg:grid-cols-6"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:grid-cols-2 lg:grid-cols-6"
         >
           <label className="flex flex-col gap-1 lg:col-span-2">
-            <span className="text-[11px] text-slate-400">Model Name</span>
+            <span className="text-[11px] font-semibold text-slate-600">Model Name</span>
             <input
               type="text"
               placeholder="e.g. YOLOv8s Indoor"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={fieldInput}
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-slate-400">Phase</span>
+            <span className="text-[11px] font-semibold text-slate-600">Phase</span>
             <select
               value={phase}
               onChange={(e) => setPhase(e.target.value as ModelPhase)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={fieldInput}
             >
               {PHASES.map((p) => (
                 <option key={p} value={p}>
@@ -207,49 +212,49 @@ export function ModelRegistry() {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-slate-400">Version</span>
+            <span className="text-[11px] font-semibold text-slate-600">Version</span>
             <input
               type="text"
               value={version}
               onChange={(e) => setVersion(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={`${fieldInput} font-mono`}
             />
           </label>
           <label className="flex flex-col gap-1 lg:col-span-2">
-            <span className="text-[11px] text-slate-400">Weights Path</span>
+            <span className="text-[11px] font-semibold text-slate-600">Weights Path</span>
             <input
               type="text"
               placeholder="../ml/weights/yolov8s.pt"
               value={weightsPath}
               onChange={(e) => setWeightsPath(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={`${fieldInput} font-mono`}
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-slate-400">Metric Name</span>
+            <span className="text-[11px] font-semibold text-slate-600">Metric Name</span>
             <input
               type="text"
               placeholder="mAP50 / val_acc"
               value={metricKey}
               onChange={(e) => setMetricKey(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={`${fieldInput} font-mono`}
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-slate-400">Metric Value</span>
+            <span className="text-[11px] font-semibold text-slate-600">Metric Value</span>
             <input
               type="number"
               step="0.001"
               value={metricVal}
               onChange={(e) => setMetricVal(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className={`${fieldInput} font-mono`}
             />
           </label>
           <div className="flex items-end sm:col-span-2 lg:col-span-4 lg:justify-end">
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-4 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+              className="rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
             >
               {submitting ? "Registering..." : "Create Registry Entry"}
             </button>
@@ -258,7 +263,7 @@ export function ModelRegistry() {
       )}
 
       {loading ? (
-        <div className="py-8 text-center text-xs text-slate-500">Loading model registry...</div>
+        <div className="py-8 text-center text-xs text-slate-400">Loading model registry...</div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {PHASES.map((p) => {
@@ -266,19 +271,17 @@ export function ModelRegistry() {
             return (
               <div
                 key={p}
-                className="flex flex-col gap-2 rounded-lg border border-slate-800 bg-slate-950/50 p-3.5"
+                className="flex flex-col gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 p-4"
               >
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                  <span className="text-xs font-semibold text-slate-200">
-                    {PHASE_LABELS[p]}
-                  </span>
-                  <span className="font-mono text-[11px] text-slate-500">
+                <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
+                  <span className="text-xs font-bold text-slate-800">{PHASE_LABELS[p]}</span>
+                  <span className="font-mono text-[11px] text-slate-400">
                     {list.length} checkpoint{list.length === 1 ? "" : "s"}
                   </span>
                 </div>
 
                 {list.length === 0 ? (
-                  <p className="py-3 text-xs text-slate-500">
+                  <p className="py-3 text-xs text-slate-400">
                     No checkpoints registered for {p}.
                   </p>
                 ) : (
@@ -286,31 +289,31 @@ export function ModelRegistry() {
                     {list.map((m) => (
                       <div
                         key={m.id}
-                        className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 ${
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
                           m.is_active
-                            ? "border-emerald-500/40 bg-emerald-500/10"
-                            : "border-slate-800 bg-slate-900/70"
+                            ? "border-emerald-200 bg-emerald-50/80 shadow-sm"
+                            : "border-slate-200/80 bg-white hover:border-slate-300"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="truncate text-xs font-semibold text-slate-100">
+                            <span className="truncate text-xs font-bold text-slate-900">
                               {m.name}
                             </span>
-                            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                            <span className="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-slate-600">
                               v{m.version}
                             </span>
                             {m.is_active && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100/80 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                                 <Sparkles className="h-2.5 w-2.5" />
                                 ACTIVE
                               </span>
                             )}
                           </div>
-                          <div className="mt-1 truncate font-mono text-[11px] text-slate-400">
+                          <div className="mt-1 truncate font-mono text-[11px] text-slate-500">
                             {m.weights_path}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-slate-400">
+                          <div className="mt-0.5 text-[11px] text-slate-500">
                             {formatMetrics(m.metrics)}
                           </div>
                         </div>
@@ -320,7 +323,7 @@ export function ModelRegistry() {
                             type="button"
                             disabled={activatingId === m.id}
                             onClick={() => void handleActivate(m)}
-                            className="shrink-0 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                            className="shrink-0 rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-50"
                           >
                             {activatingId === m.id ? "Activating..." : "Activate"}
                           </button>

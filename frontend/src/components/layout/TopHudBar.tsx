@@ -27,24 +27,24 @@ const ConnectionPill = memo(function ConnectionPill() {
   const roverStatus = useRoverStore((s) => s.connection.roverStatus);
 
   let label = "DISCONNECTED";
-  let badgeClass = "border-rose-500/40 bg-rose-500/15 text-rose-300";
-  let dotClass = "bg-rose-400";
+  let badgeClass = "border-rose-200 bg-rose-50 text-rose-700";
+  let dotClass = "bg-rose-500";
 
   if (dashboardConnected && roverStatus === "CONNECTED") {
     label = "CONNECTED";
-    badgeClass = "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
-    dotClass = "bg-emerald-400 animate-pulse";
+    badgeClass = "border-emerald-200 bg-emerald-50 text-emerald-700";
+    dotClass = "bg-emerald-500 animate-pulse";
   } else if (dashboardConnected && roverStatus === "RECONNECTING") {
     label = "RECONNECTING";
-    badgeClass = "border-amber-500/40 bg-amber-500/15 text-amber-300";
-    dotClass = "bg-amber-400 animate-ping";
+    badgeClass = "border-amber-200 bg-amber-50 text-amber-700";
+    dotClass = "bg-amber-500 animate-ping";
   } else if (!dashboardConnected) {
     label = "BACKEND OFFLINE";
   }
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold tracking-wider ${badgeClass}`}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wider ${badgeClass}`}
     >
       <span className={`h-2 w-2 rounded-full ${dotClass}`} />
       <span>{label}</span>
@@ -59,20 +59,31 @@ const HudMetrics = memo(function HudMetrics() {
   const streamFps = useRoverStore((s) => s.vision.streamFps);
 
   return (
-    <div className="hidden items-center gap-4 text-xs text-slate-400 lg:flex">
-      <div className="flex items-center gap-1.5" title="Wi-Fi RSSI">
-        <Wifi className="h-3.5 w-3.5 text-slate-500" />
-        <span className="font-mono text-slate-200">{wifiRssi !== 0 ? `${wifiRssi} dBm` : "--"}</span>
+    <div className="hidden items-center gap-2 text-xs text-slate-500 lg:flex">
+      <div
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1"
+        title="Wi-Fi RSSI"
+      >
+        <Wifi className="h-3.5 w-3.5 text-slate-400" />
+        <span className="font-mono font-medium text-slate-700">
+          {wifiRssi !== 0 ? `${wifiRssi} dBm` : "--"}
+        </span>
       </div>
-      <div className="flex items-center gap-1.5" title="Rover WebSocket RTT">
-        <Radio className="h-3.5 w-3.5 text-slate-500" />
-        <span className="font-mono text-slate-200">
+      <div
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1"
+        title="Rover WebSocket RTT"
+      >
+        <Radio className="h-3.5 w-3.5 text-slate-400" />
+        <span className="font-mono font-medium text-slate-700">
           {wsRttMs !== null ? `${wsRttMs.toFixed(1)} ms` : "--"}
         </span>
       </div>
-      <div className="flex items-center gap-1.5" title="Vision Inference / Video FPS">
-        <Cpu className="h-3.5 w-3.5 text-slate-500" />
-        <span className="font-mono text-slate-200">
+      <div
+        className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/90 px-2.5 py-1"
+        title="Vision Inference / Video FPS"
+      >
+        <Cpu className="h-3.5 w-3.5 text-slate-400" />
+        <span className="font-mono font-medium text-slate-700">
           {inferenceFps > 0 ? `${inferenceFps.toFixed(1)} YOLO` : `${streamFps.toFixed(1)} VID`} FPS
         </span>
       </div>
@@ -103,11 +114,11 @@ const SessionTimer = memo(function SessionTimer() {
 
   return (
     <div
-      className="hidden items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs md:flex"
+      className="hidden items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-2.5 py-1 text-xs shadow-sm md:flex"
       title="Active Drive Session Timer"
     >
       <Timer className="h-3.5 w-3.5 text-slate-400" />
-      <span className="font-mono text-slate-200">
+      <span className="font-mono font-semibold text-slate-700">
         {mins}:{secs}
       </span>
     </div>
@@ -123,15 +134,15 @@ const EmergencyStopButton = memo(function EmergencyStopButton() {
       type="button"
       onClick={triggerEmergencyStop}
       data-testid="emergency-stop-btn"
-      className={`flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider shadow-lg transition-all active:scale-95 ${
+      className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all active:scale-95 ${
         emergencyStop
-          ? "animate-pulse border-rose-400 bg-rose-600 text-white shadow-rose-600/40"
-          : "border-rose-500/70 bg-rose-600/90 text-white shadow-rose-900/40 hover:bg-rose-500"
+          ? "animate-pulse border-rose-600 bg-rose-600 shadow-rose-500/30"
+          : "border-rose-600/90 bg-rose-600 shadow-rose-500/20 hover:bg-rose-700"
       }`}
     >
       <OctagonAlert className="h-4 w-4" />
       <span>EMERGENCY STOP</span>
-      <kbd className="hidden rounded bg-rose-950/80 px-1.5 py-0.5 font-mono text-[10px] text-rose-200 sm:inline">
+      <kbd className="hidden rounded-md bg-rose-800/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-rose-100 sm:inline">
         Space
       </kbd>
     </button>
@@ -142,35 +153,39 @@ export function TopHudBar() {
   const pathname = usePathname();
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800/90 bg-slate-950/95 px-4 backdrop-blur">
+    <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)] backdrop-blur-md">
       {/* Left: Brand & Navigation Tabs */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+      <div className="flex items-center gap-5">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 transition-transform group-hover:scale-105">
             <Sliders className="h-4 w-4" />
           </div>
           <div className="hidden sm:block">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-100">
-              Ai Rover
+            <div className="text-xs font-bold uppercase tracking-widest text-slate-900">
+              AI Rover
             </div>
-            <div className="text-[10px] font-medium text-slate-500">MISSION CONTROL</div>
+            <div className="text-[10px] font-medium tracking-wider text-slate-400">
+              MISSION CONTROL
+            </div>
           </div>
-        </div>
+        </Link>
 
-        <nav className="flex items-center gap-1 rounded-lg border border-slate-800/80 bg-slate-900/70 p-0.5">
+        <nav className="flex items-center gap-1 rounded-xl border border-slate-200/70 bg-slate-100/80 p-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                   active
-                    ? "bg-slate-800 text-emerald-300 shadow-sm"
-                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-200"
+                    ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
+                    : "text-slate-500 hover:bg-white/60 hover:text-slate-800"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon
+                  className={`h-3.5 w-3.5 ${active ? "text-emerald-600" : "text-slate-400"}`}
+                />
                 <span>{label}</span>
               </Link>
             );
@@ -179,7 +194,7 @@ export function TopHudBar() {
       </div>
 
       {/* Center: Connection & Live Metrics */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2.5">
         <ConnectionPill />
         <HudMetrics />
         <SessionTimer />

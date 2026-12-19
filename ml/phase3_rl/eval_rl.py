@@ -124,6 +124,7 @@ def main() -> None:
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--max-steps", type=int, default=450)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--save-media", default=None, help="Optional .gif or .mp4 rollout path")
     args = parser.parse_args()
 
     model, algo = load_sb3_model(args.model_path, algorithm=args.algo, device=args.device)
@@ -137,6 +138,19 @@ def main() -> None:
         continuous=args.continuous,
         max_steps=args.max_steps,
     )
+    if args.save_media:
+        from ml.phase3_rl.visualize_rl import record_policy_rollout
+
+        media_path = record_policy_rollout(
+            model=model,
+            output_path=args.save_media,
+            episodes=min(2, args.episodes),
+            seed=args.seed,
+            domain_randomization=not args.no_domain_rand,
+            continuous=args.continuous,
+            max_steps=args.max_steps,
+        )
+        print(f"Saved rollout visualization: {media_path}")
     print(json.dumps(asdict(metrics), indent=2))
 
 

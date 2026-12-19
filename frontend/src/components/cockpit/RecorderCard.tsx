@@ -13,17 +13,17 @@ export const RecorderCard = memo(function RecorderCard() {
   const sendRecorderToggle = useRoverStore((s) => s.sendRecorderToggle);
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-xl border border-slate-800/90 bg-slate-900/50 p-3 shadow-xl">
+    <section className="card-surface flex flex-col gap-2.5 p-3.5">
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          <FolderOutput className="h-3.5 w-3.5" />
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <FolderOutput className="h-3.5 w-3.5 text-slate-400" />
           Dataset Recorder (10 Hz)
         </span>
         <span
-          className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+          className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
             enabled
-              ? "animate-pulse bg-rose-500/20 text-rose-300"
-              : "bg-slate-800 text-slate-400"
+              ? "animate-pulse border-rose-200 bg-rose-50 text-rose-700"
+              : "border-slate-200 bg-slate-50 text-slate-500"
           }`}
         >
           {recordedFrames} samples
@@ -38,16 +38,16 @@ export const RecorderCard = memo(function RecorderCard() {
           disabled={enabled}
           placeholder="session_tag"
           aria-label="Recording session tag"
-          className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-slate-200 placeholder:text-slate-600 focus:border-emerald-500/60 focus:outline-none disabled:opacity-60"
+          className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none disabled:opacity-60"
         />
 
         <button
           type="button"
           onClick={() => sendRecorderToggle(!enabled, sessionTag)}
-          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
             enabled
-              ? "border-rose-500/60 bg-rose-600/90 text-white hover:bg-rose-500"
-              : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+              ? "border-rose-600 bg-rose-600 text-white shadow-sm hover:bg-rose-700"
+              : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
           }`}
         >
           {enabled ? (
@@ -64,11 +64,11 @@ export const RecorderCard = memo(function RecorderCard() {
         </button>
       </div>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-500">
+      <div className="flex items-center justify-between text-[11px] text-slate-400">
         <span>JPEG + JSONL synchronized</span>
         <Link
           href="/sessions"
-          className="flex items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300"
+          className="flex items-center gap-1 font-semibold text-emerald-600 hover:text-emerald-700"
         >
           <span>Inspect Sessions</span>
           <ExternalLink className="h-3 w-3" />

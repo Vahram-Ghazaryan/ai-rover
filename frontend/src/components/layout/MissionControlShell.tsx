@@ -34,7 +34,7 @@ export function MissionControlShell({ children }: { children: React.ReactNode })
   }, []);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <div className="app-surface flex h-screen w-screen flex-col overflow-hidden text-slate-900">
       <TopHudBar />
       <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
     </div>

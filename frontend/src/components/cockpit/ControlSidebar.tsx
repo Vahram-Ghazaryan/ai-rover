@@ -55,14 +55,14 @@ export const ControlSidebar = memo(function ControlSidebar() {
     activeKeys.includes(dir) || (mode === "MANUAL" && cmdDirection === dir);
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-slate-800/90 bg-slate-900/50 p-3 shadow-xl">
+    <section className="card-surface flex flex-col gap-3.5 p-3.5">
       {/* Mode Switcher */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Navigation Mode
           </span>
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+          <span className="rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
             {mode}
           </span>
         </div>
@@ -71,24 +71,32 @@ export const ControlSidebar = memo(function ControlSidebar() {
             const active = mode === id;
             const activeColors =
               id === "STOP"
-                ? "border-rose-500/50 bg-rose-500/15 text-rose-200"
-                : "border-emerald-500/50 bg-emerald-500/15 text-emerald-200";
+                ? "border-rose-200 bg-rose-50 text-rose-700 shadow-sm"
+                : "border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm";
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => sendMode(id)}
-                className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left transition-all ${
+                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition-all ${
                   active
                     ? activeColors
-                    : "border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    : "border-slate-200/70 bg-slate-50/70 text-slate-600 hover:border-slate-300 hover:bg-slate-100/70 hover:text-slate-900"
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <Icon
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      active
+                        ? id === "STOP"
+                          ? "text-rose-600"
+                          : "text-emerald-600"
+                        : "text-slate-400"
+                    }`}
+                  />
                   <span className="text-xs font-semibold">{label}</span>
                 </div>
-                <span className="text-[10px] opacity-75">{sub}</span>
+                <span className="text-[10px] font-medium opacity-70">{sub}</span>
               </button>
             );
           })}
@@ -96,25 +104,25 @@ export const ControlSidebar = memo(function ControlSidebar() {
       </div>
 
       {/* Interactive WASD / Arrow Pad */}
-      <div className="border-t border-slate-800/80 pt-2.5">
+      <div className="border-t border-slate-100 pt-3">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Manual Drive Pad
           </span>
-          <span className="text-[10px] text-slate-500">WASD / Arrows</span>
+          <span className="text-[10px] font-medium text-slate-400">WASD / Arrows</span>
         </div>
 
-        <div className="mx-auto grid w-44 grid-cols-3 gap-1.5 select-none">
+        <div className="mx-auto grid w-44 select-none grid-cols-3 gap-1.5">
           <div />
           <button
             type="button"
             onPointerDown={() => handlePadPress("forward")}
             onPointerUp={handlePadRelease}
             onPointerLeave={handlePadRelease}
-            className={`flex h-11 flex-col items-center justify-center rounded-lg border text-xs font-bold transition-all ${
+            className={`flex h-11 flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all ${
               isKeyHighlighted("forward")
-                ? "border-emerald-400 bg-emerald-500/25 text-emerald-200 shadow-inner"
-                : "border-slate-700/80 bg-slate-950/80 text-slate-300 hover:border-slate-600"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-inner"
+                : "border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:border-slate-300 hover:bg-white"
             }`}
             title="Forward (W / Up)"
           >
@@ -128,10 +136,10 @@ export const ControlSidebar = memo(function ControlSidebar() {
             onPointerDown={() => handlePadPress("left")}
             onPointerUp={handlePadRelease}
             onPointerLeave={handlePadRelease}
-            className={`flex h-11 flex-col items-center justify-center rounded-lg border text-xs font-bold transition-all ${
+            className={`flex h-11 flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all ${
               isKeyHighlighted("left")
-                ? "border-emerald-400 bg-emerald-500/25 text-emerald-200 shadow-inner"
-                : "border-slate-700/80 bg-slate-950/80 text-slate-300 hover:border-slate-600"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-inner"
+                : "border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:border-slate-300 hover:bg-white"
             }`}
             title="Pivot Left (A / Left)"
           >
@@ -142,11 +150,11 @@ export const ControlSidebar = memo(function ControlSidebar() {
           <button
             type="button"
             onClick={() => handlePadPress("stop")}
-            className="flex h-11 flex-col items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900 text-slate-400 transition-colors hover:border-rose-500/50 hover:text-rose-300"
+            className="flex h-11 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
             title="Stop"
           >
             <Square className="h-3.5 w-3.5" />
-            <span className="text-[9px]">STOP</span>
+            <span className="text-[9px] font-semibold">STOP</span>
           </button>
 
           <button
@@ -154,10 +162,10 @@ export const ControlSidebar = memo(function ControlSidebar() {
             onPointerDown={() => handlePadPress("right")}
             onPointerUp={handlePadRelease}
             onPointerLeave={handlePadRelease}
-            className={`flex h-11 flex-col items-center justify-center rounded-lg border text-xs font-bold transition-all ${
+            className={`flex h-11 flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all ${
               isKeyHighlighted("right")
-                ? "border-emerald-400 bg-emerald-500/25 text-emerald-200 shadow-inner"
-                : "border-slate-700/80 bg-slate-950/80 text-slate-300 hover:border-slate-600"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-inner"
+                : "border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:border-slate-300 hover:bg-white"
             }`}
             title="Pivot Right (D / Right)"
           >
@@ -171,10 +179,10 @@ export const ControlSidebar = memo(function ControlSidebar() {
             onPointerDown={() => handlePadPress("backward")}
             onPointerUp={handlePadRelease}
             onPointerLeave={handlePadRelease}
-            className={`flex h-11 flex-col items-center justify-center rounded-lg border text-xs font-bold transition-all ${
+            className={`flex h-11 flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all ${
               isKeyHighlighted("backward")
-                ? "border-amber-400 bg-amber-500/25 text-amber-200 shadow-inner"
-                : "border-slate-700/80 bg-slate-950/80 text-slate-300 hover:border-slate-600"
+                ? "border-amber-300 bg-amber-50 text-amber-700 shadow-inner"
+                : "border-slate-200 bg-slate-50 text-slate-700 shadow-sm hover:border-slate-300 hover:bg-white"
             }`}
             title="Reverse (S / Down)"
           >
@@ -186,13 +194,13 @@ export const ControlSidebar = memo(function ControlSidebar() {
       </div>
 
       {/* Throttle Cap Slider */}
-      <div className="border-t border-slate-800/80 pt-2.5">
+      <div className="border-t border-slate-100 pt-3">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            <Gauge className="h-3.5 w-3.5" />
+          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <Gauge className="h-3.5 w-3.5 text-slate-400" />
             Max Speed Cap
           </span>
-          <span className="font-mono text-xs font-bold text-emerald-300">{maxThrottle}%</span>
+          <span className="font-mono text-xs font-bold text-emerald-600">{maxThrottle}%</span>
         </div>
         <input
           type="range"
@@ -202,9 +210,9 @@ export const ControlSidebar = memo(function ControlSidebar() {
           value={maxThrottle}
           onChange={(e) => setMaxThrottle(Number(e.target.value))}
           aria-label="Max Speed Throttle Cap"
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-emerald-400"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-emerald-600"
         />
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
+        <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
           <span>30%</span>
           <span>65%</span>
           <span>100%</span>

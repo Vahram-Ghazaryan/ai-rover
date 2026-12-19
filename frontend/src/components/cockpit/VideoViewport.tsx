@@ -19,13 +19,13 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
   const setResolution = useRoverStore((s) => s.setResolution);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-900/70 px-3 py-2">
-      <div className="flex items-center gap-2">
-        <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-white px-4 py-2.5">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/40" />
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
           OV2640 Live Feed
         </span>
-        <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+        <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-medium text-slate-500">
           {resolution === "QVGA" ? "320×240" : "640×480"}
         </span>
       </div>
@@ -34,10 +34,10 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setShowBoxes(!showBoxes)}
-          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
             showBoxes
-              ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-              : "border-slate-700 bg-slate-800/70 text-slate-400 hover:text-slate-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           }`}
           title="Toggle YOLOv8 Bounding Boxes"
         >
@@ -48,10 +48,10 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setShowCorridorGrid(!showCorridorGrid)}
-          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+          className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
             showCorridorGrid
-              ? "border-sky-500/40 bg-sky-500/15 text-sky-300"
-              : "border-slate-700 bg-slate-800/70 text-slate-400 hover:text-slate-200"
+              ? "border-sky-200 bg-sky-50 text-sky-700"
+              : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           }`}
           title="Toggle Left / Center / Right Corridor Grid"
         >
@@ -62,7 +62,7 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={() => setResolution(resolution === "QVGA" ? "VGA" : "QVGA")}
-          className="flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1 font-mono text-xs font-medium text-slate-300 transition-colors hover:border-slate-600 hover:text-white"
+          className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           title="Switch Camera Resolution (QVGA / VGA)"
         >
           <Maximize2 className="h-3 w-3" />
@@ -72,7 +72,7 @@ const ViewportHeaderControls = memo(function ViewportHeaderControls({
         <button
           type="button"
           onClick={onRefreshStream}
-          className="rounded-md border border-slate-700 bg-slate-800/70 p-1 text-slate-400 transition-colors hover:text-slate-100"
+          className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
           title="Reconnect Video Stream"
         >
           <RefreshCw className="h-3.5 w-3.5" />
@@ -89,15 +89,15 @@ const CorridorOverlay = memo(function CorridorOverlay() {
   return (
     <div className="pointer-events-none absolute inset-0 select-none">
       {/* Left 33% / Center 34% / Right 33% sector dividers */}
-      <div className="absolute bottom-0 left-[33.33%] top-0 w-px border-l border-dashed border-sky-400/50" />
-      <div className="absolute bottom-0 left-[66.67%] top-0 w-px border-l border-dashed border-sky-400/50" />
-      <div className="absolute left-2 top-2 rounded bg-slate-950/60 px-1.5 py-0.5 font-mono text-[10px] text-sky-300/80">
+      <div className="absolute bottom-0 left-[33.33%] top-0 w-px border-l border-dashed border-sky-300/60" />
+      <div className="absolute bottom-0 left-[66.67%] top-0 w-px border-l border-dashed border-sky-300/60" />
+      <div className="absolute left-2.5 top-2.5 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 shadow-sm backdrop-blur-sm">
         LEFT
       </div>
-      <div className="absolute left-1/2 top-2 -translate-x-1/2 rounded bg-slate-950/60 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300/90">
+      <div className="absolute left-1/2 top-2.5 -translate-x-1/2 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
         CENTER CORRIDOR
       </div>
-      <div className="absolute right-2 top-2 rounded bg-slate-950/60 px-1.5 py-0.5 font-mono text-[10px] text-sky-300/80">
+      <div className="absolute right-2.5 top-2.5 rounded-md bg-white/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 shadow-sm backdrop-blur-sm">
         RIGHT
       </div>
     </div>
@@ -119,42 +119,43 @@ export const VideoViewport = memo(function VideoViewport() {
   };
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-800/90 bg-slate-900/50 shadow-xl">
+    <section className="card-surface flex min-h-0 flex-1 flex-col overflow-hidden">
       <ViewportHeaderControls onRefreshStream={handleRefresh} />
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-slate-950">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-white">
         {!streamError ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={streamUrl}
-            alt="Rover OV2640 Live Video Stream"
-            onError={() => setStreamError(true)}
-            onLoad={() => setStreamError(false)}
-            className="h-full w-full object-contain"
-          />
+          <div className="relative h-full max-h-full w-auto max-w-full aspect-[4/3]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={streamUrl}
+              alt="Rover OV2640 Live Video Stream"
+              onError={() => setStreamError(true)}
+              onLoad={() => setStreamError(false)}
+              className="h-full w-full object-contain"
+            />
+            <CorridorOverlay />
+          </div>
         ) : (
           <div className="flex flex-col items-center gap-3 p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-slate-500">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400">
               <VideoOff className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-300">Video Stream Unavailable</p>
+              <p className="text-sm font-semibold text-slate-700">Video Stream Unavailable</p>
               <p className="mt-0.5 text-xs text-slate-500">
-                Waiting for FastAPI <code className="text-slate-400">/api/video/stream</code>
+                Waiting for FastAPI <code className="text-slate-700">/api/video/stream</code>
               </p>
             </div>
             <button
               type="button"
               onClick={handleRefresh}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry Stream</span>
             </button>
           </div>
         )}
-
-        <CorridorOverlay />
       </div>
     </section>
   );

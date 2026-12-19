@@ -21,10 +21,10 @@ interface DatasetSummaryCardProps {
 
 const ACTION_COLORS: Record<string, string> = {
   forward: "#10b981",
-  left: "#38bdf8",
-  right: "#818cf8",
+  left: "#0ea5e9",
+  right: "#6366f1",
   backward: "#f59e0b",
-  stop: "#64748b",
+  stop: "#94a3b8",
 };
 
 export function DatasetSummaryCard({ datasetPath, summary }: DatasetSummaryCardProps) {
@@ -40,26 +40,26 @@ export function DatasetSummaryCard({ datasetPath, summary }: DatasetSummaryCardP
 
   if (!datasetPath || !summary) {
     return (
-      <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-4 text-xs text-slate-500">
+      <div className="card-surface p-5 text-xs text-slate-400">
         No recorded JPEG/JSONL dataset attached to this session.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-4">
+    <div className="card-surface p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <FolderOpen className="h-4 w-4 text-amber-400" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+          <FolderOpen className="h-4 w-4 text-amber-500" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
             Dataset Action Distribution
           </h3>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <code className="rounded bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+          <code className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-600">
             {datasetPath}
           </code>
-          <span className="font-mono font-semibold text-emerald-400">
+          <span className="font-mono font-semibold text-emerald-600">
             {summary.total_samples} samples
           </span>
         </div>
@@ -68,11 +68,11 @@ export function DatasetSummaryCard({ datasetPath, summary }: DatasetSummaryCardP
       <div className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-            <XAxis dataKey="action" stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="action" stroke="#cbd5e1" tick={{ fontSize: 10, fill: "#64748b" }} />
             <YAxis
-              stroke="#64748b"
-              tick={{ fontSize: 10, fill: "#94a3b8" }}
+              stroke="#cbd5e1"
+              tick={{ fontSize: 10, fill: "#64748b" }}
               unit="%"
               domain={[0, 100]}
             />
@@ -82,19 +82,17 @@ export function DatasetSummaryCard({ datasetPath, summary }: DatasetSummaryCardP
                 "Share",
               ]}
               contentStyle={{
-                backgroundColor: "#0f172a",
-                borderColor: "#334155",
-                borderRadius: "8px",
+                backgroundColor: "#ffffff",
+                borderColor: "#e2e8f0",
+                borderRadius: "10px",
                 fontSize: "12px",
-                color: "#e2e8f0",
+                color: "#0f172a",
+                boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
               }}
             />
-            <Bar dataKey="pct" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+            <Bar dataKey="pct" radius={[6, 6, 0, 0]} isAnimationActive={false}>
               {chartData.map((entry) => (
-                <Cell
-                  key={entry.key}
-                  fill={ACTION_COLORS[entry.key] || "#38bdf8"}
-                />
+                <Cell key={entry.key} fill={ACTION_COLORS[entry.key] || "#0ea5e9"} />
               ))}
             </Bar>
           </BarChart>

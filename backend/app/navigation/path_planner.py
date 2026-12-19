@@ -255,10 +255,14 @@ class GoalNavigationPolicy(BaseNavigationPolicy):
         self._escape_phase: str = "NONE"
         self._escape_until: float = 0.0
         self._escape_dir: str = "left"
+        self._last_action_dir: str = "stop"
+        self._stall_since: float | None = None
 
     def reset(self) -> None:
         self._escape_phase = "NONE"
         self._escape_until = 0.0
+        self._last_action_dir = "stop"
+        self._stall_since = None
 
     def _pick_target_waypoint(
         self, x: float, y: float, path: list[tuple[float, float]]
@@ -282,24 +286,44 @@ class GoalNavigationPolicy(BaseNavigationPolicy):
 
         now = self._clock()
 
-        # Local ultrasonic reflex takes priority over global path
-        if obs.emergency_stop or (0.0 < obs.distance_cm < self.safe_stop_cm):
-            if self._escape_phase == "NONE":
-                self._escape_phase = "REVERSE"
-                self._escape_until = now + 0.35
-                self._escape_dir = "left" if self._escape_dir == "right" else "right"
-            if self._escape_phase == "REVERSE":
-                if now < self._escape_until:
-                    return ControlAction(direction="backward", speed=45)
-                self._escape_phase = "PIVOT"
-                self._escape_until = now + 0.40
-            if self._escape_phase == "PIVOT":
-                if now < self._escape_until:
-                    return ControlAction(direction=self._escape_dir, speed=self.turn_speed)
-                self._escape_phase = "NONE"
-                self.planner.plan(force=True)
-        else:
+        # Continue any active escape maneuver to completion so rover clears the obstacle
+        if self._escape_phase == "REVERSE":
+            if now < self._escape_until:
+                self._last_action_dir = "backward"
+                return ControlAction(direction="backward", speed=45)
+            self._escape_phase = "PIVOT"
+            self._escape_until = now + 0.45
+        if self._escape_phase == "PIVOT":
+            if now < self._escape_until:
+                self._last_action_dir = self._escape_dir
+                return ControlAction(direction=self._escape_dir, speed=self.turn_speed)
             self._escape_phase = "NONE"
+            self._stall_since = None
+            self.planner.plan(force=True)
+
+        # Detect encoder stall while commanding forward (e.g. side/corner clipping an obstacle)
+        is_stalled = False
+        if self._last_action_dir == "forward" and obs.left_tps < 1.0 and obs.right_tps < 1.0:
+            if self._stall_since is None:
+                self._stall_since = now
+            elif (now - self._stall_since) >= 0.35:
+                is_stalled = True
+        else:
+            self._stall_since = None
+
+        # Local ultrasonic reflex OR side-collision stall triggers reverse -> pivot -> replan
+        if obs.emergency_stop or (0.0 < obs.distance_cm < self.safe_stop_cm) or is_stalled:
+            if is_stalled:
+                # Mark the blocking spot just ahead so A*/Dijkstra routes around it
+                bx = pose.x + 0.22 * math.cos(pose.theta)
+                by = pose.y + 0.22 * math.sin(pose.theta)
+                self.mapper.mark_obstacle_world(bx, by)
+            self._escape_phase = "REVERSE"
+            self._escape_until = now + 0.45
+            self._escape_dir = "left" if self._escape_dir == "right" else "right"
+            self._stall_since = None
+            self._last_action_dir = "backward"
+            return ControlAction(direction="backward", speed=45)
 
         path = self.planner.plan()
         if not path:
@@ -313,6 +337,7 @@ class GoalNavigationPolicy(BaseNavigationPolicy):
 
         if abs(heading_err) > 0.35:  # ~20 deg
             direction = "left" if heading_err > 0.0 else "right"
+            self._last_action_dir = direction
             return ControlAction(direction=direction, speed=self.turn_speed)
 
         speed = self.cruise_speed
@@ -321,4 +346,5 @@ class GoalNavigationPolicy(BaseNavigationPolicy):
         if 0.0 < obs.distance_cm < 50.0:
             speed = min(speed, 40)
 
+        self._last_action_dir = "forward"
         return ControlAction(direction="forward", speed=speed)

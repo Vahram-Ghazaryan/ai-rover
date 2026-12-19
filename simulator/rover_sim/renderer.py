@@ -74,7 +74,7 @@ class CameraRenderer:
         stride = 2 if w <= 320 else 4
         for col in range(0, w, stride):
             cam_x = (col - w * 0.5) / focal_px
-            ray_angle = physics.theta + math.atan(cam_x)
+            ray_angle = physics.theta - math.atan(cam_x)
             dist_m, hit_obj = _raycast_walls_only(
                 physics.x, physics.y, ray_angle, world, max_range_m=15.0
             )
@@ -137,7 +137,7 @@ class CameraRenderer:
         h, w, _ = frame.shape
         half_h = h // 2
 
-        screen_x = int(w * 0.5 + math.tan(rel_angle) * focal_px)
+        screen_x = int(w * 0.5 - math.tan(rel_angle) * focal_px)
         proj_h = max(4, int((obj.height / perp_dist) * focal_px))
         proj_w = max(4, int((obj.width / perp_dist) * focal_px))
 

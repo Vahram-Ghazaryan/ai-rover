@@ -13,7 +13,7 @@ from typing import Any
 
 import gymnasium as gym
 from stable_baselines3 import DQN, PPO
-from stable_baselines3.common.callbacks import EvalCallback
+from stable_baselines3.common.callbacks import BaseCallback, CallbackList, EvalCallback
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import (
     DummyVecEnv,
@@ -96,6 +96,46 @@ def _make_env_fn(
     return _init
 
 
+class _RolloutVisualizerCallback(BaseCallback):
+    """Periodically saves a 2D map + camera rollout GIF during RL training."""
+
+    def __init__(
+        self,
+        output_dir: Path,
+        every_steps: int,
+        domain_randomization: bool,
+        continuous: bool,
+        max_steps: int,
+        seed: int,
+    ) -> None:
+        super().__init__(verbose=0)
+        self.output_dir = output_dir
+        self.every_steps = max(1, every_steps)
+        self.domain_randomization = domain_randomization
+        self.continuous = continuous
+        self.max_steps = max_steps
+        self.seed = seed
+        self._last_saved_step = 0
+
+    def _on_step(self) -> bool:
+        if (self.num_timesteps - self._last_saved_step) >= self.every_steps:
+            from ml.phase3_rl.visualize_rl import record_policy_rollout
+
+            self._last_saved_step = self.num_timesteps
+            out_path = self.output_dir / f"step_{self.num_timesteps:07d}.gif"
+            record_policy_rollout(
+                model=self.model,
+                output_path=out_path,
+                episodes=1,
+                seed=self.seed,
+                domain_randomization=self.domain_randomization,
+                continuous=self.continuous,
+                max_steps=min(250, self.max_steps),
+                frame_stride=2,
+            )
+        return True
+
+
 def build_vec_env(
     n_envs: int,
     seed: int,
@@ -165,6 +205,7 @@ def train_rl_agent(
     use_subproc: bool = True,
     register_db: bool = False,
     resume_from: str | Path | None = None,
+    visualize_dir: str | Path | None = None,
 ) -> RLTrainResult:
     """Train a PPO or DQN rover navigation agent with EvalCallback and TensorBoard logging."""
     algo = algorithm.lower().strip()
@@ -220,6 +261,19 @@ def train_rl_agent(
         verbose=1,
     )
 
+    callbacks: list[BaseCallback] = [eval_callback]
+    if visualize_dir is not None:
+        callbacks.append(
+            _RolloutVisualizerCallback(
+                output_dir=Path(visualize_dir),
+                every_steps=eval_freq,
+                domain_randomization=domain_randomization,
+                continuous=continuous,
+                max_steps=max_steps,
+                seed=seed + 20_000,
+            )
+        )
+
     try:
         if resume_from is not None and Path(resume_from).exists():
             if algo == "ppo":
@@ -272,7 +326,7 @@ def train_rl_agent(
 
         model.learn(
             total_timesteps=total_timesteps,
-            callback=eval_callback,
+            callback=CallbackList(callbacks),
             tb_log_name=run_name,
             progress_bar=False,
         )
@@ -354,6 +408,7 @@ def main() -> None:
     parser.add_argument("--no-subproc", action="store_true")
     parser.add_argument("--register-db", action="store_true")
     parser.add_argument("--resume-from", default=None)
+    parser.add_argument("--visualize-dir", default=None, help="Directory to save periodic rollout GIFs during training")
     args = parser.parse_args()
 
     result = train_rl_agent(
@@ -374,6 +429,7 @@ def main() -> None:
         use_subproc=not args.no_subproc,
         register_db=args.register_db,
         resume_from=args.resume_from,
+        visualize_dir=args.visualize_dir,
     )
     print(
         f"[{result.algorithm}] Saved {result.checkpoint_path} | "

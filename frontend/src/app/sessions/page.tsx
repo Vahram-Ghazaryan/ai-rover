@@ -101,17 +101,17 @@ export default function SessionsPage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-semibold text-slate-100">
+            <h1 className="text-lg font-bold tracking-tight text-slate-900">
               Sessions, Telemetry Replay &amp; Datasets
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Inspect 4 Hz PostgreSQL telemetry, HC-SR04 safety events, and 10 Hz training datasets.
             </p>
           </div>
           <button
             type="button"
             onClick={() => void loadList(offset)}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Refresh</span>
@@ -119,7 +119,7 @@ export default function SessionsPage() {
         </div>
 
         {errorMsg && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
             {errorMsg}
           </div>
         )}

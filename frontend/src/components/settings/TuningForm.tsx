@@ -76,7 +76,10 @@ export function TuningForm() {
     return null;
   };
 
-  const handleSave = async (target: SystemSettingsValues, label = "Settings saved and applied live.") => {
+  const handleSave = async (
+    target: SystemSettingsValues,
+    label = "Settings saved and applied live.",
+  ) => {
     const validationError = validate(target);
     if (validationError) {
       setErrorMsg(validationError);
@@ -118,26 +121,28 @@ export function TuningForm() {
     setValues((prev) => ({ ...prev, [key]: num }));
   };
 
+  const inputClass =
+    "rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-900 focus:border-emerald-400 focus:bg-white focus:outline-none";
+
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-xl border border-slate-800/90 bg-slate-900/60 p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <Sliders className="h-4 w-4 text-emerald-400" />
+    <form onSubmit={onSubmit} className="card-surface flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600">
+            <Sliders className="h-4 w-4" />
+          </div>
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
               Live Navigation &amp; PID Tuning
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Persisted to PostgreSQL and hot-reloaded into RuleBasedYoloPolicy, VisionWorker &amp; Rover PI.
             </p>
           </div>
         </div>
 
         {toastMsg && (
-          <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300">
+          <div className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>{toastMsg}</span>
           </div>
@@ -145,17 +150,17 @@ export function TuningForm() {
       </div>
 
       {errorMsg && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
           {errorMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="py-8 text-center text-xs text-slate-500">Loading runtime settings...</div>
+        <div className="py-8 text-center text-xs text-slate-400">Loading runtime settings...</div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">Safe Stop Distance (cm)</span>
+            <span className="text-xs font-semibold text-slate-700">Safe Stop Distance (cm)</span>
             <input
               type="number"
               step="0.5"
@@ -163,13 +168,13 @@ export function TuningForm() {
               max={100}
               value={values.safe_stop_cm}
               onChange={(e) => updateField("safe_stop_cm", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Rule 1 ultrasonic reflex threshold</span>
+            <span className="text-[11px] text-slate-400">Rule 1 ultrasonic reflex threshold</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">Caution Distance (cm)</span>
+            <span className="text-xs font-semibold text-slate-700">Caution Distance (cm)</span>
             <input
               type="number"
               step="0.5"
@@ -177,13 +182,13 @@ export function TuningForm() {
               max={250}
               value={values.caution_cm}
               onChange={(e) => updateField("caution_cm", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Rule 2 pivot zone threshold</span>
+            <span className="text-[11px] text-slate-400">Rule 2 pivot zone threshold</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">Default Cruise Speed (%)</span>
+            <span className="text-xs font-semibold text-slate-700">Default Cruise Speed (%)</span>
             <input
               type="number"
               step="1"
@@ -191,13 +196,13 @@ export function TuningForm() {
               max={100}
               value={values.default_cruise_speed}
               onChange={(e) => updateField("default_cruise_speed", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Rule 4 clear corridor speed (40–100%)</span>
+            <span className="text-[11px] text-slate-400">Rule 4 clear corridor speed (40–100%)</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">YOLOv8 Confidence</span>
+            <span className="text-xs font-semibold text-slate-700">YOLOv8 Confidence</span>
             <input
               type="number"
               step="0.05"
@@ -205,13 +210,13 @@ export function TuningForm() {
               max={0.95}
               value={values.yolo_conf}
               onChange={(e) => updateField("yolo_conf", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Detection &amp; fusion threshold (0.10–0.95)</span>
+            <span className="text-[11px] text-slate-400">Detection &amp; fusion threshold (0.10–0.95)</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">Straight-Line PI: Kp</span>
+            <span className="text-xs font-semibold text-slate-700">Straight-Line PI: Kp</span>
             <input
               type="number"
               step="0.1"
@@ -219,13 +224,13 @@ export function TuningForm() {
               max={10}
               value={values.pid_kp}
               onChange={(e) => updateField("pid_kp", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Proportional wheel sync gain</span>
+            <span className="text-[11px] text-slate-400">Proportional wheel sync gain</span>
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-slate-300">Straight-Line PI: Ki</span>
+            <span className="text-xs font-semibold text-slate-700">Straight-Line PI: Ki</span>
             <input
               type="number"
               step="0.05"
@@ -233,19 +238,19 @@ export function TuningForm() {
               max={10}
               value={values.pid_ki}
               onChange={(e) => updateField("pid_ki", e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+              className={inputClass}
             />
-            <span className="text-[11px] text-slate-500">Integral wheel sync gain</span>
+            <span className="text-[11px] text-slate-400">Integral wheel sync gain</span>
           </label>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 pt-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3.5">
         <button
           type="button"
           disabled={loading || saving}
           onClick={handleReset}
-          className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset to Defaults</span>
@@ -253,7 +258,7 @@ export function TuningForm() {
         <button
           type="submit"
           disabled={loading || saving}
-          className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>{saving ? "Saving..." : "Save & Apply Live"}</span>

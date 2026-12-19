@@ -216,6 +216,9 @@ class NavigationManager:
 
         obs = self._build_observation()
         action = policy.compute_action(obs)
+        if policy is self.goal_policy and self.planner.goal_reached:
+            await self.set_mode("STOP")
+            return
         action = self._apply_safety_guard(action, obs)
 
         if action.is_differential:

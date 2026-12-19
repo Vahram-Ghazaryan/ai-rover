@@ -9,7 +9,10 @@ import numpy as np
 import pytest
 import websockets
 
+from rover_sim.physics import RoverPhysics
+from rover_sim.renderer import CameraRenderer
 from rover_sim.server import MJPEG_BOUNDARY, VirtualRoverServer
+from rover_sim.world import ArenaWorld, SceneObject
 
 
 @pytest.mark.asyncio
@@ -92,3 +95,34 @@ async def test_dual_channel_ws_telemetry_and_mjpeg_stream() -> None:
                 assert frames_decoded >= 3
     finally:
         await server.stop()
+
+
+def test_renderer_left_right_orientation() -> None:
+    """Object on rover's physical left (+y when theta=0) must render on left half of frame."""
+    world = ArenaWorld(
+        width_m=10.0,
+        height_m=10.0,
+        spawn_x=5.0,
+        spawn_y=5.0,
+        spawn_theta=0.0,
+        objects=[
+            SceneObject(
+                kind="box",
+                x=7.0,
+                y=5.6,  # +y is physical LEFT when facing +x (theta=0)
+                width=0.4,
+                depth=0.4,
+                height=0.8,
+                color_bgr=(0, 0, 255),  # pure red
+            )
+        ],
+    )
+    physics = RoverPhysics(world=world)
+    renderer = CameraRenderer(width=320, height=240)
+    frame = renderer.render_bgr(physics, world)
+
+    # Find red pixels (R > 180, B < 50, G < 50)
+    red_mask = (frame[:, :, 2] > 180) & (frame[:, :, 0] < 50) & (frame[:, :, 1] < 50)
+    ys, xs = np.where(red_mask)
+    assert len(xs) > 10, "Expected red box to be visible in rendered frame"
+    assert float(np.mean(xs)) < 160.0, "Physical left object must appear on left half (x < 160)"

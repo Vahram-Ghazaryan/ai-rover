@@ -34,12 +34,12 @@ class OdometryMapper:
     def __init__(
         self,
         cell_size_m: float = 0.05,
-        grid_cells: int = 160,
+        grid_cells: int = 320,
         wheel_diameter_m: float = 0.065,
         slots_per_rev: int = 20,
         track_width_m: float = 0.155,
         turn_efficiency: float = 0.25,
-        inflation_radius_m: float = 0.08,
+        inflation_radius_m: float = 0.18,
     ) -> None:
         self.cell_size_m = cell_size_m
         self.grid_cells = grid_cells
@@ -201,16 +201,30 @@ class OdometryMapper:
             end_y = self._pose.y + ray_len * math.sin(self._pose.theta)
 
             start_cell = self.world_to_grid(self._pose.x, self._pose.y)
-            end_cell = self.world_to_grid(end_x, end_y)
-            if start_cell is None or end_cell is None:
+            if start_cell is None:
                 return
+            end_cell = self.world_to_grid(end_x, end_y)
+            hit_out_of_bounds = end_cell is None
+            if end_cell is None:
+                # Clamp endpoint to grid bounds so free space along the ray is still recorded
+                clamped_x = max(
+                    -self.half_extent_m + 1e-4,
+                    min(self.half_extent_m - 1e-4, end_x),
+                )
+                clamped_y = max(
+                    -self.half_extent_m + 1e-4,
+                    min(self.half_extent_m - 1e-4, end_y),
+                )
+                end_cell = self.world_to_grid(clamped_x, clamped_y)
+                if end_cell is None:
+                    return
 
             line = self._bresenham(start_cell[0], start_cell[1], end_cell[0], end_cell[1])
             for gx, gy in line[:-1]:
                 if 0 <= gx < self.grid_cells and 0 <= gy < self.grid_cells:
                     self._grid[gy, gx] = CELL_FREE
 
-            if dist_m < max_range_m:
+            if dist_m < max_range_m and not hit_out_of_bounds:
                 ex, ey = line[-1]
                 if 0 <= ex < self.grid_cells and 0 <= ey < self.grid_cells:
                     if self._grid[ey, ex] != CELL_OCCUPIED:
