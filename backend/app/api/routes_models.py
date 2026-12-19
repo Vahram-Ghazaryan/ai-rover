@@ -83,6 +83,11 @@ async def activate_model(request: Request, model_id: uuid.UUID) -> dict[str, Any
         if vision_worker is not None and resolved.exists():
             vision_worker.reload_weights(resolved)
             hot_swapped = True
+    elif row.phase == "CNN_BC":
+        cnn_policy = getattr(request.app.state, "cnn_policy", None)
+        resolved = resolve_weights_path(row.weights_path)
+        if cnn_policy is not None and resolved.exists():
+            hot_swapped = cnn_policy.reload_weights(resolved)
 
     payload = _serialize_model(row)
     payload["hot_swapped"] = hot_swapped

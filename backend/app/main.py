@@ -21,6 +21,7 @@ from app.core.config import AppSettings, get_settings
 from app.core.state import RoverState
 from app.db.engine import async_session_factory
 from app.db.repositories import SafetyEventLogger, TelemetryBatchWriter
+from app.navigation.cnn_policy import BehavioralCloningPolicy
 from app.navigation.manager import NavigationManager
 from app.navigation.rule_policy import RuleBasedYoloPolicy
 from app.recorder.dataset_logger import DatasetLogger
@@ -62,7 +63,9 @@ def create_app(
         loop_hz=cfg.navigation.loop_hz,
         safety_logger=safety_logger,
     )
+    cnn_policy = BehavioralCloningPolicy(state=rover_state, device="cpu")
     nav_manager.register_policy("AUTO_RULE", RuleBasedYoloPolicy(state=rover_state))
+    nav_manager.register_policy("AUTO_CNN", cnn_policy)
     broadcaster = DashboardBroadcaster(state=rover_state, broadcast_hz=20)
     telemetry_writer = TelemetryBatchWriter(
         state=rover_state,
@@ -80,6 +83,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await rover_state.load_runtime_params_from_db(sf)
+        await cnn_policy.load_active_from_db(sf)
         video_receiver.start()
         vision_worker.start()
         rover_ws.start()
@@ -122,6 +126,7 @@ def create_app(
     application.state.vision_worker = vision_worker
     application.state.rover_ws = rover_ws
     application.state.nav_manager = nav_manager
+    application.state.cnn_policy = cnn_policy
     application.state.dashboard_broadcaster = broadcaster
 
     application.include_router(dashboard_router)

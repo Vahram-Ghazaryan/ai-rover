@@ -20,6 +20,7 @@ class VirtualUltrasonic:
     _window: deque[float] = field(default_factory=lambda: deque(maxlen=3))
     _last_update_s: float = -1.0
     last_distance_cm: float = 400.0
+    rng: random.Random | None = None
 
     def reset(self) -> None:
         self._window.clear()
@@ -54,7 +55,8 @@ class VirtualUltrasonic:
 
         raw_cm = min_dist_m * 100.0
         if self.noise_std_cm > 0.0:
-            raw_cm += random.gauss(0.0, self.noise_std_cm)
+            generator = self.rng if self.rng is not None else random
+            raw_cm += generator.gauss(0.0, self.noise_std_cm)
         raw_cm = max(self.min_cm, min(self.max_cm, raw_cm))
 
         self._window.append(raw_cm)
