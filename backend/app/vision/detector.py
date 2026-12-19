@@ -96,13 +96,16 @@ def map_obstacle_category(raw_class: str) -> str:
 
 
 def resolve_weights_path(weights_path: str | Path) -> Path:
-    """Resolve weights path against CWD or backend/ directory."""
+    """Resolve weights path against CWD, backend/, or monorepo root directory."""
     candidate = Path(weights_path)
     if candidate.is_absolute() or candidate.exists():
         return candidate
     backend_relative = (BACKEND_DIR / candidate).resolve()
     if backend_relative.exists():
         return backend_relative
+    repo_relative = (BACKEND_DIR.parent / candidate).resolve()
+    if repo_relative.exists():
+        return repo_relative
     return backend_relative
 
 

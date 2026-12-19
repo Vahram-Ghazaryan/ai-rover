@@ -88,6 +88,11 @@ async def activate_model(request: Request, model_id: uuid.UUID) -> dict[str, Any
         resolved = resolve_weights_path(row.weights_path)
         if cnn_policy is not None and resolved.exists():
             hot_swapped = cnn_policy.reload_weights(resolved)
+    elif row.phase in ("RL_PPO", "RL_DQN"):
+        rl_policy = getattr(request.app.state, "rl_policy", None)
+        resolved = resolve_weights_path(row.weights_path)
+        if rl_policy is not None and resolved.exists():
+            hot_swapped = rl_policy.reload_weights(resolved, algorithm=row.phase)
 
     payload = _serialize_model(row)
     payload["hot_swapped"] = hot_swapped

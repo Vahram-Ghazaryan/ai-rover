@@ -59,7 +59,7 @@ class NavigationManager:
         self, x: float, y: float, algorithm: str | None = None
     ) -> list[tuple[float, float]]:
         path = self.planner.set_goal(x, y, algorithm=algorithm)
-        if self.state.mode != "AUTO_RULE":
+        if self.state.mode not in ("AUTO_RULE", "AUTO_RL"):
             await self.set_mode("AUTO_RULE")
         return path
 
